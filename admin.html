@@ -8,6 +8,8 @@
     <title>Santuario Del Sto. Cristo - Parish Portal</title>
     <link rel="stylesheet" href="style.css">
     <script src="dexie.js"></script>
+    <script src="/db.js"></script>
+
 
     <!-- PWA Manifest & Theme for Admin -->
     <link rel="manifest" href="./admin-manifest.json">
@@ -505,6 +507,15 @@
                 height: 24px !important;
             }
         }
+
+        #appointmentModal {
+            z-index: 1050;
+        }
+
+        #customAlertModal,
+        #customAlertModal.modal-overlay {
+            z-index: 999999 !important;
+        }
     </style>
 
 </head>
@@ -865,8 +876,7 @@
                     <option value="Completed">Completed</option>
                     <option value="Reschedule Requested">Reschedule Requested</option>
                 </select>
-
-                <input type="text" id="searchInput" onkeyup="renderTable()"
+                <input type="text" id="searchInput" oninput="debouncedRenderTable()"
                     placeholder="Search by Ref ID, Name, or Email..."
                     style="padding: 8px 12px; border-radius: 4px; border: 1px solid #ccd0d5; flex: 1; min-width: 240px;">
             </div>
@@ -939,298 +949,6 @@
             </div>
         </div>
     </div>
-    <!-- MODAL: WALK-IN ACCOMMODATION / RESERVATION -->
-    <div id="walkInModal" class="modal-overlay">
-        <div class="modal-box"
-            style="max-width: 680px; text-align: left; max-height: 90vh; overflow-y: auto; padding: 24px;">
-            <div
-                style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #4a0e17; padding-bottom: 10px; margin-bottom: 15px;">
-                <h3 style="color: #4a0e17; margin: 0;"><svg class="ui-icon" aria-hidden="true" focusable="false">
-                        <use href="#ui-church"></use>
-                    </svg> Parish Staff: Walk-In Reservation</h3>
-                <button type="button" onclick="closeModal('walkInModal')"
-                    style="background: none; border: none; font-size: 18px; font-weight: bold; cursor: pointer;"><svg
-                        class="ui-icon" aria-hidden="true" focusable="false">
-                        <use href="#ui-x"></use>
-                    </svg></button>
-            </div>
-
-            <form onsubmit="handleStaffWalkInSubmit(event, this)">
-                <div style="margin-bottom: 15px;">
-                    <label
-                        style="display: block; font-weight: bold; font-size: 13px; color: #334155; margin-bottom: 6px;">Select
-                        Service Type *</label>
-                    <select id="walkInSacramentType"
-                        onchange="toggleWalkInServiceForms(); renderStaffInteractiveCalendar();" required
-                        style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; background: white;">
-                        <option value="">-- Choose Sacrament Service --</option>
-                        <option value="Group Baptism">Group Baptism (₱500 | Sat & Sun @ 10:00 AM)</option>
-                        <option value="Individual Baptism">Individual Baptism (₱1,500 | Tue-Fri by appointment)</option>
-                        <option value="Wedding">Wedding (₱5,000 | Strict 1 per day, 30 days advance)</option>
-                        <option value="Funeral">Funeral / Resurrection Chapel (Wake-to-Internment Span)</option>
-                    </select>
-                </div>
-
-                <div id="staffServiceNotice"
-                    style="background: #eff6ff; border-left: 4px solid #3b82f6; padding: 12px 16px; border-radius: 4px; margin-bottom: 15px; font-size: 13px; color: #1e3a8a; display: none;">
-                </div>
-
-                <!-- COMMON APPLICANT CONTACT -->
-                <div style="margin-bottom: 15px;">
-                    <label
-                        style="display: block; font-weight: bold; font-size: 13px; color: #334155; margin-bottom: 6px;">Contact
-                        Person / Applicant Name *</label>
-                    <input type="text" id="walkInApplicantName" name="applicantName" required placeholder="Full Name"
-                        style="width: 100%; padding: 10px 12px; border: 1px solid #ccd0d5; border-radius: 6px; font-size: 14px;">
-                </div>
-
-                <div style="margin-bottom: 15px;">
-                    <label
-                        style="display: block; font-weight: bold; font-size: 13px; color: #334155; margin-bottom: 6px;">Contact
-                        Phone Number *</label>
-                    <input type="tel" id="walkInPhone" name="phone" required placeholder="09171234567"
-                        style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
-                </div>
-
-                <!-- ================= SERVICE-SPECIFIC FORMS ================= -->
-
-                <!-- 1. BAPTISM SPECIFIC FIELDS -->
-                <div id="walkInBaptismFields" class="service-walkin-fields"
-                    style="display: none; border-top: 1px solid #e2e8f0; padding-top: 12px; margin-bottom: 15px;">
-                    <h5 style="color: #4a0e17; margin: 0 0 8px 0;">Child's Information</h5>
-                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-                        <div style="flex: 2;"><input type="text" name="childFirstName" placeholder="First Name"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                        <div style="flex: 1;"><input type="text" name="childMiddleInitial" maxlength="3"
-                                placeholder="M.I."
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                        <div style="flex: 2;"><input type="text" name="childLastName" placeholder="Last Name"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                    </div>
-                    <div style="margin-bottom: 10px;">
-                        <label style="font-size: 11px; font-weight: bold; color: #475569;">Date of Birth</label>
-                        <input type="date" name="childDob"
-                            style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;">
-                    </div>
-
-                    <h5 style="color: #991b1b; margin: 12px 0 8px 0;">Father's Information</h5>
-                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-                        <div style="flex: 2;"><input type="text" name="fatherFirstName" placeholder="First Name"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                        <div style="flex: 1;"><input type="text" name="fatherMiddleInitial" maxlength="3"
-                                placeholder="M.I."
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                        <div style="flex: 2;"><input type="text" name="fatherLastName" placeholder="Last Name"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                    </div>
-
-                    <h5 style="color: #991b1b; margin: 12px 0 8px 0;">Mother's Maiden Information</h5>
-                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-                        <div style="flex: 2;"><input type="text" name="motherFirstName" placeholder="First Name"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                        <div style="flex: 1;"><input type="text" name="motherMiddleInitial" maxlength="3"
-                                placeholder="M.I."
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                        <div style="flex: 2;"><input type="text" name="motherLastName" placeholder="Last Name"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                    </div>
-                </div>
-
-                <!-- 2. WEDDING SPECIFIC FIELDS -->
-                <div id="walkInWeddingFields" class="service-walkin-fields"
-                    style="display: none; border-top: 1px solid #e2e8f0; padding-top: 12px; margin-bottom: 15px;">
-                    <h5 style="color: #991b1b; margin: 0 0 8px 0;">Groom's Information</h5>
-                    <div style="display: flex; gap: 10px; margin-bottom: 8px;">
-                        <div style="flex: 2;"><input type="text" name="groomFirstName" placeholder="First Name"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                        <div style="flex: 1;"><input type="text" name="groomMiddleInitial" maxlength="3"
-                                placeholder="M.I."
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                        <div style="flex: 2;"><input type="text" name="groomLastName" placeholder="Last Name"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                    </div>
-                    <div style="display: flex; gap: 10px; margin-bottom: 8px;">
-                        <div style="flex: 1;"><input type="number" name="groomAge" min="18" placeholder="Age"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                        <div style="flex: 2;">
-                            <select name="groomCivilStatus"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;">
-                                <option value="">Civil Status</option>
-                                <option value="Single">Single</option>
-                                <option value="Widower">Widower</option>
-                                <option value="Annulled">Annulled</option>
-                            </select>
-                        </div>
-                        <div style="flex: 2;"><input type="text" name="groomNationality" value="Filipino"
-                                placeholder="Nationality"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                    </div>
-                    <div style="display: flex; gap: 10px; margin-bottom: 8px;">
-                        <div style="flex: 1;"><input type="text" name="groomPlaceOfBirth" placeholder="Place of Birth"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                        <div style="flex: 1;"><input type="text" name="groomOccupation" placeholder="Occupation"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                    </div>
-                    <div style="margin-bottom: 8px;"><input type="text" name="groomPresentResidence"
-                            placeholder="Present Residence / Address"
-                            style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                    <div style="display: flex; gap: 10px; margin-bottom: 12px;">
-                        <div style="flex: 1;"><input type="text" name="groomFatherName" placeholder="Father's Full Name"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                        <div style="flex: 1;"><input type="text" name="groomMotherName"
-                                placeholder="Mother's Full Maiden Name"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                    </div>
-
-                    <h5 style="color: #991b1b; margin: 12px 0 8px 0;">Bride's Information</h5>
-                    <div style="display: flex; gap: 10px; margin-bottom: 8px;">
-                        <div style="flex: 2;"><input type="text" name="brideFirstName" placeholder="First Name"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                        <div style="flex: 1;"><input type="text" name="brideMiddleInitial" maxlength="3"
-                                placeholder="M.I."
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                        <div style="flex: 2;"><input type="text" name="brideLastName" placeholder="Last Name"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                    </div>
-                    <div style="display: flex; gap: 10px; margin-bottom: 8px;">
-                        <div style="flex: 1;"><input type="number" name="brideAge" min="18" placeholder="Age"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                        <div style="flex: 2;">
-                            <select name="brideCivilStatus"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;">
-                                <option value="">Civil Status</option>
-                                <option value="Single">Single</option>
-                                <option value="Widow">Widow</option>
-                                <option value="Annulled">Annulled</option>
-                            </select>
-                        </div>
-                        <div style="flex: 2;"><input type="text" name="brideNationality" value="Filipino"
-                                placeholder="Nationality"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                    </div>
-                    <div style="display: flex; gap: 10px; margin-bottom: 8px;">
-                        <div style="flex: 1;"><input type="text" name="bridePlaceOfBirth" placeholder="Place of Birth"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                        <div style="flex: 1;"><input type="text" name="brideOccupation" placeholder="Occupation"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                    </div>
-                    <div style="margin-bottom: 8px;"><input type="text" name="bridePresentResidence"
-                            placeholder="Present Residence / Address"
-                            style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                    <div style="display: flex; gap: 10px; margin-bottom: 12px;">
-                        <div style="flex: 1;"><input type="text" name="brideFatherName" placeholder="Father's Full Name"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                        <div style="flex: 1;"><input type="text" name="brideMotherName"
-                                placeholder="Mother's Full Maiden Name"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                    </div>
-
-                    <div
-                        style="margin-top: 10px; background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
-                        <label
-                            style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: bold; cursor: pointer;">
-                            <input type="checkbox" name="electricityFee" value="1000"> Include Electricity / Video Fee
-                            (+₱1,000)
-                        </label>
-                    </div>
-                </div>
-
-                <!-- 3. FUNERAL SPECIFIC FIELDS -->
-                <div id="walkInFuneralFields" class="service-walkin-fields"
-                    style="display: none; border-top: 1px solid #e2e8f0; padding-top: 12px; margin-bottom: 15px;">
-                    <h5 style="color: #991b1b; margin: 0 0 8px 0;">Deceased Person's Information</h5>
-                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-                        <div style="flex: 2;"><input type="text" name="deceasedFirstName" placeholder="First Name"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                        <div style="flex: 1;"><input type="text" name="deceasedMiddleInitial" maxlength="3"
-                                placeholder="M.I."
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                        <div style="flex: 2;"><input type="text" name="deceasedLastName" placeholder="Last Name"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;"></div>
-                    </div>
-                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-                        <div style="flex: 1;">
-                            <label style="font-size: 11px; font-weight: bold; color: #475569;">Age</label>
-                            <input type="number" name="deceasedAge" placeholder="Age"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;">
-                        </div>
-                        <div style="flex: 1;">
-                            <label style="font-size: 11px; font-weight: bold; color: #475569;">Date of Death</label>
-                            <input type="date" name="dateOfDeath"
-                                style="width: 100%; padding: 8px; border: 1px solid #ccd0d5; border-radius: 4px;">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ================= CALENDAR & SCHEDULING ================= -->
-
-                <div style="margin-bottom: 15px;">
-                    <!-- Calendar Header & Grid -->
-                    <div
-                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                        <span id="staffCalendarMonthLabel"
-                            style="font-weight: bold; font-size: 16px; color: #0f172a;">October 2026</span>
-                        <div>
-                            <button type="button" onclick="changeStaffCalendarMonth(-1)"
-                                style="background: #f1f5f9; border: none; font-weight: bold; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; margin-right: 4px;">&lt;</button>
-                            <button type="button" onclick="changeStaffCalendarMonth(1)"
-                                style="background: #f1f5f9; border: none; font-weight: bold; width: 28px; height: 28px; border-radius: 50%; cursor: pointer;">&gt;</button>
-                        </div>
-                    </div>
-
-                    <div
-                        style="display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-weight: bold; font-size: 11px; color: #64748b; margin-bottom: 6px;">
-                        <div>Sun</div>
-                        <div>Mon</div>
-                        <div>Tue</div>
-                        <div>Wed</div>
-                        <div>Thu</div>
-                        <div>Fri</div>
-                        <div>Sat</div>
-                    </div>
-                    <div id="staffCalendarGrid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;">
-                    </div>
-                    <input type="hidden" id="selectedStaffWalkInDate" required>
-
-                    <!-- Resurrection Chapel Reservation Summary Box -->
-                    <div id="funeralSpanSummary"
-                        style="margin-top: 12px; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; color: #1e293b; display: none;">
-                        <strong>Resurrection Chapel Reservation (<span id="summaryWakeDays">7</span> Days)</strong><br>
-                        Wake Span: <span id="summaryWakeSpan">---</span><br>
-                        Stipend Total: ₱<span id="summaryStipend">14,000</span> (@ ₱2,000/day)
-                    </div>
-                </div>
-
-                <div style="margin-bottom: 15px;">
-                    <label
-                        style="display: block; font-weight: bold; font-size: 13px; color: #334155; margin-bottom: 6px;">Available
-                        Time Slot *</label>
-                    <select id="walkInTimeSlot" required
-                        style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; background: white;">
-                        <option value="">-- Select Date from Calendar First --</option>
-                    </select>
-                </div>
-
-                <div
-                    style="margin-bottom: 20px; background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
-                    <label
-                        style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; color: #334155;">
-                        <input type="checkbox" id="walkInPaidOTC" checked
-                            style="width: 16px; height: 16px; cursor: pointer;">
-                        <strong>Mark Payment as Settled Over-the-Counter (OTC Cash)</strong>
-                    </label>
-                </div>
-
-                <div style="display: flex; justify-content: flex-end; gap: 8px;">
-                    <button type="button" onclick="closeModal('walkInModal')"
-                        style="padding: 10px 16px; border: 1px solid #cbd5e1; background: #f1f5f9; border-radius: 6px; font-weight: bold; cursor: pointer;">Cancel</button>
-                    <button type="submit"
-                        style="background: #4a0e17; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer;">Confirm
-                        and Save Walk-In Booking</button>
-                </div>
-            </form>
-        </div>
-    </div>
 
     <!-- MODAL: DETAILS & WORKFLOW UPDATE -->
     <div id="adminUpdateModal" class="modal-overlay">
@@ -1265,18 +983,6 @@
                         <option value="Scheduled for Ceremony">Scheduled for Ceremony</option>
                         <option value="Completed">Completed</option>
                     </select>
-                </div>
-
-                <div class="form-group"
-                    style="margin-bottom: 10px; background: #fff; padding: 10px; border: 1px solid #ccd0d5; border-radius: 4px;">
-                    <label
-                        style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: bold; color: #1a1a1a; margin: 0;">
-                        <input type="checkbox" id="adminPaymentConfirmedCheck"
-                            style="width: 16px; height: 16px; cursor: pointer;">
-                        <svg class="ui-icon" aria-hidden="true" focusable="false">
-                            <use href="#ui-check"></use>
-                        </svg> Confirm Payment Received (Mark as Paid & Verified)
-                    </label>
                 </div>
 
                 <div style="display: flex; gap: 10px; margin-bottom: 10px;">
@@ -1533,12 +1239,26 @@
                 <!-- FUNERAL DURATION & SPAN SUMMARY -->
                 <div id="funeralDurationGroup"
                     style="margin-bottom: 15px; display: none; background: #f8fafc; padding: 12px; border-radius: 6px; border: 1px solid #e2e8f0;">
-                    <label
-                        style="display: block; font-weight: bold; font-size: 13px; color: #334155; margin-bottom: 6px;">Wake
-                        Duration (Number of Days in Chapel) *</label>
-                    <input type="number" id="walkInWakeDays" min="1" max="7" value="7"
-                        onchange="renderStaffInteractiveCalendar()"
-                        style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 150px;">
+                            <label for="walkInFuneralStartDate"
+                                style="display: block; font-weight: bold; font-size: 13px; color: #334155; margin-bottom: 6px;">
+                                Start Date *
+                            </label>
+                            <input type="date" id="walkInFuneralStartDate"
+                                onchange="onFuneralDateRangeChanged('start'); renderStaffInteractiveCalendar();"
+                                style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
+                        </div>
+                        <div style="flex: 1; min-width: 150px;">
+                            <label for="walkInFuneralEndDate"
+                                style="display: block; font-weight: bold; font-size: 13px; color: #334155; margin-bottom: 6px;">
+                                End Date (Up to +7 Days) *
+                            </label>
+                            <input type="date" id="walkInFuneralEndDate"
+                                onchange="onFuneralDateRangeChanged('end'); renderStaffInteractiveCalendar();"
+                                style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
+                        </div>
+                    </div>
                 </div>
 
                 <div style="margin-bottom: 15px;">
@@ -2025,12 +1745,132 @@
 
 
     <script>
-        const db = new Dexie('ParishPortalDB');
-        db.version(4).stores({
-            users: '++id, email, fullName, role, createdAt',
-            applications: '++id, referenceId, userId, applicantName, applicantEmail, sacramentType, status, preferredDate, confirmedDate, confirmedTime, details, documents, adminNotes, statusHistory, archived, createdAt',
-            notifications: '++id, userId, referenceId, title, message, isRead, createdAt'
-        });
+        let searchRenderTimer = null;
+
+        function debouncedRenderTable(delay = 150) {
+            clearTimeout(searchRenderTimer);
+            searchRenderTimer = setTimeout(() => {
+                renderTable();
+            }, delay);
+        }
+
+        const MAX_FUNERAL_SPAN_DAYS = 7;
+        let funeralSelectionStep = 'start'; // 'start' -> waiting for today's start click, 'end' -> waiting for end click
+
+        function addDaysLocal(dateObj, daysToAdd) {
+            return new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + daysToAdd);
+        }
+
+        function getFuneralRangeState() {
+            const todayNow = new Date();
+            const today = new Date(todayNow.getFullYear(), todayNow.getMonth(), todayNow.getDate());
+            const todayStr = formatLocalDateStr(today);
+
+            const hiddenStartInput = document.getElementById('selectedStaffWalkInDate');
+            const startInput = document.getElementById('walkInFuneralStartDate');
+            const endInput = document.getElementById('walkInFuneralEndDate');
+
+            const rawStartStr = (startInput && startInput.value) || (hiddenStartInput && hiddenStartInput.value) || '';
+            let startObj = parseLocalDateStr(rawStartStr);
+
+            // Only allow today as a valid start date
+            if (startObj && startObj.getTime() !== today.getTime()) {
+                startObj = null;
+            }
+
+            const startStr = startObj ? formatLocalDateStr(startObj) : '';
+            // 7-day inclusive window: start day + 6 additional days
+            const maxEndObj = startObj ? addDaysLocal(startObj, MAX_FUNERAL_SPAN_DAYS - 1) : null;
+
+            let endObj = null;
+            if (startObj && endInput && endInput.value) {
+                const parsedEnd = parseLocalDateStr(endInput.value);
+                if (parsedEnd) {
+                    endObj = parsedEnd;
+                    if (endObj < startObj) endObj = startObj;
+                    if (endObj > maxEndObj) endObj = maxEndObj;
+                }
+            }
+
+            const spanDays = (startObj && endObj)
+                ? Math.max(1, Math.round((endObj - startObj) / (1000 * 60 * 60 * 24)) + 1)
+                : 0;
+
+            return {
+                today,
+                todayStr,
+                startObj,
+                startStr,
+                endObj,
+                endStr: endObj ? formatLocalDateStr(endObj) : '',
+                maxEndObj,
+                maxEndStr: maxEndObj ? formatLocalDateStr(maxEndObj) : '',
+                spanDays,
+                hiddenStartInput,
+                startInput,
+                endInput
+            };
+        }
+
+        function syncFuneralInputs(state) {
+            if (state.hiddenStartInput) {
+                state.hiddenStartInput.value = state.startStr;
+            }
+            if (state.startInput) {
+                state.startInput.min = state.todayStr;
+                if (state.startStr && state.startInput.value !== state.startStr) {
+                    state.startInput.value = state.startStr;
+                }
+            }
+            if (state.endInput) {
+                if (state.startStr) {
+                    state.endInput.min = state.startStr;
+                    state.endInput.max = state.maxEndStr;
+                    if (state.endStr && state.endInput.value !== state.endStr) {
+                        state.endInput.value = state.endStr;
+                    }
+                } else {
+                    state.endInput.min = state.todayStr;
+                    state.endInput.max = '';
+                    state.endInput.value = '';
+                }
+            }
+        }
+
+        function onFuneralDateRangeChanged(changedField) {
+            const state = getFuneralRangeState();
+            if (!state.startObj) return;
+
+            if (changedField === 'start') {
+                const currentEnd = parseLocalDateStr(state.endInput ? state.endInput.value : '');
+                if (!currentEnd || currentEnd < state.startObj) {
+                    state.endObj = addDaysLocal(state.startObj, 1);
+                } else if (currentEnd > state.maxEndObj) {
+                    state.endObj = state.maxEndObj;
+                } else {
+                    state.endObj = currentEnd;
+                }
+                state.endStr = formatLocalDateStr(state.endObj);
+                state.spanDays = Math.max(1, Math.round((state.endObj - state.startObj) / (1000 * 60 * 60 * 24)));
+            }
+
+            syncFuneralInputs(state);
+            updateFuneralTimeSlotOption(state.startStr, state.endStr, state.spanDays);
+        }
+
+        function updateFuneralTimeSlotOption(startStr, endStr, spanDays) {
+            const timeSlotSelect = document.getElementById('walkInTimeSlot');
+            if (!timeSlotSelect || !startStr || !endStr) return;
+
+            const label = `${startStr} to ${endStr} (${spanDays} ${spanDays === 1 ? 'Day' : 'Days'} - Chapel Span)`;
+            timeSlotSelect.innerHTML = '';
+            const option = document.createElement('option');
+            option.value = label;
+            option.textContent = label;
+            option.selected = true;
+            timeSlotSelect.appendChild(option);
+        }
+
         function toggleAdminDrawer() {
             const drawer = document.getElementById('adminDrawer');
             const overlay = document.getElementById('adminDrawerOverlay');
@@ -2052,8 +1892,9 @@
         let lastAdminPushedRef = new Set();
         let hasShownInitialNotifModal = false; // Ensures auto-popup only happens once per page load/refresh
 
-        async function evaluateAdminNotifications(triggerPush = false) {
-            const apps = await db.applications.toArray();
+        async function evaluateAdminNotifications(force = false, appsData = null) {
+            const sourceApps = Array.isArray(appsData) ? appsData : (rawApplicationsData || []);
+
             const storedNotifs = await db.notifications.where('userId').equals('ADMIN').toArray();
 
             const now = new Date();
@@ -2064,7 +1905,7 @@
             const rescheduleList = [];
             const deadlineList = [];
 
-            apps.forEach(app => {
+            sourceApps.forEach(app => {
                 if (app.archived || (app.status || '').toLowerCase() === 'completed' || (app.status || '').toLowerCase() === 'rejected') return;
 
                 const statusLower = (app.status || '').toLowerCase();
@@ -2149,7 +1990,7 @@
             if (cDeadline) cDeadline.textContent = deadlineList.length;
 
             // Trigger browser push for brand-new reschedule requests or urgent deadlines
-            if (triggerPush) {
+            if (force) {
                 [...rescheduleList, ...deadlineList.filter(d => d.urgent)].forEach(item => {
                     const key = `${item.title}-${item.ref}`;
                     if (!lastAdminPushedRef.has(key)) {
@@ -2364,33 +2205,25 @@
 
         async function fetchApplications() {
             try {
-                rawApplicationsData = await db.applications.toArray();
-                updateStats();
-                renderTable();
-                renderMasterParishCalendar();
+                console.time('fetchApplications');
+                let activeApps = [];
+                let archivedApps = [];
 
-                // Evaluate notifications and trigger browser push
-                await evaluateAdminNotifications(true);
-
-                // Auto-open the notification modal once on initial load/refresh if there are alerts
-                if (!hasShownInitialNotifModal) {
-                    hasShownInitialNotifModal = true;
-                    const totalAlerts = adminNotifCache.recent.length + adminNotifCache.reschedule.length + adminNotifCache.deadline.length;
-
-                    if (totalAlerts > 0) {
-                        // Prioritize switching directly to the most urgent tab first
-                        if (adminNotifCache.reschedule.length > 0) {
-                            switchAdminNotifTab('reschedule');
-                        } else if (adminNotifCache.deadline.length > 0) {
-                            switchAdminNotifTab('deadline');
-                        } else {
-                            switchAdminNotifTab('recent');
-                        }
-                        openModal('adminNotifModal');
-                    }
+                if (!showArchivedView) {
+                    activeApps = await db.applications.toArray();
+                } else if (typeof archiveDb !== 'undefined' && archiveDb.completedApplications) {
+                    archivedApps = await archiveDb.completedApplications.toArray();
                 }
-            } catch (error) {
-                console.error('Error fetching applications:', error);
+
+                rawApplicationsData = [
+                    ...activeApps.map(a => ({ ...a, archived: false })),
+                    ...archivedApps.map(a => ({ ...a, archived: true }))
+                ];
+
+                renderTable();
+                console.timeEnd('fetchApplications');
+            } catch (err) {
+                console.error('Error fetching applications:', err);
             }
         }
 
@@ -2473,10 +2306,27 @@
             return items;
         }
 
+        function clearDocumentViewerCache() {
+            if (Array.isArray(window.__adminActiveObjectUrls)) {
+                window.__adminActiveObjectUrls.forEach((url) => {
+                    try {
+                        URL.revokeObjectURL(url);
+                    } catch (_) { }
+                });
+                window.__adminActiveObjectUrls = [];
+            }
+            window.__adminDocumentViewerItems = {};
+            __adminDocumentViewerCounter = 0;
+        }
+
+        let renderTableToken = 0;
 
         function renderTable() {
             const tbody = document.getElementById('applicationsTableBody');
             if (!tbody) return;
+
+            clearDocumentViewerCache();
+            const currentToken = ++renderTableToken;
 
             const serviceFilterEl = document.getElementById('serviceFilter');
             const statusFilterEl = document.getElementById('statusFilter');
@@ -2488,7 +2338,7 @@
 
             const reqConfig = { baptism: 3, wedding: 8, funeral: 0 };
 
-            let filtered = rawApplicationsData.filter(app => {
+            const filtered = rawApplicationsData.filter(app => {
                 const isArchived = Boolean(app.archived);
                 if (isArchived !== showArchivedView) return false;
 
@@ -2502,7 +2352,14 @@
                     const ref = (app.referenceId || '').toLowerCase();
                     const email = (app.applicantEmail || app.email || '').toLowerCase();
                     const name = (app.applicantName || app.fullName || '').toLowerCase();
-                    if (!ref.includes(searchInput) && !email.includes(searchInput) && !name.includes(searchInput) && !appService.includes(searchInput)) return false;
+                    if (
+                        !ref.includes(searchInput) &&
+                        !email.includes(searchInput) &&
+                        !name.includes(searchInput) &&
+                        !appService.includes(searchInput)
+                    ) {
+                        return false;
+                    }
                 }
                 return true;
             });
@@ -2512,16 +2369,17 @@
                 return;
             }
 
-            let html = '';
-            filtered.forEach(app => {
+            tbody.innerHTML = '';
+            const CHUNK_SIZE = 40;
+            let index = 0;
+
+            function buildRowHtml(app) {
                 const dateStr = app.createdAt ? new Date(app.createdAt).toLocaleDateString() : 'N/A';
                 const sacramentTitle = app.sacramentType ? (app.sacramentType.charAt(0).toUpperCase() + app.sacramentType.slice(1)) : 'N/A';
                 const currentStatus = app.status || 'Pending';
 
-                // --- CLEAN STATUS BADGE (NO LONGER A DROPDOWN) ---
                 let badgeClass = 'status-pending';
                 const st = currentStatus.toLowerCase();
-
                 if (st.includes('approved') || st.includes('completed') || st.includes('ready for payment') || st.includes('seminar') || st.includes('ceremony')) {
                     badgeClass = 'status-approved';
                 } else if (st.includes('rejected') || st.includes('needs revision')) {
@@ -2530,13 +2388,13 @@
                     badgeClass = 'status-resched';
                 }
 
-                let statusBadgeHtml = `<span class="${badgeClass}" style="display: block; width: 100%; text-align: center; padding: 8px 12px; border-radius: 6px; font-weight: bold; font-size: 12px; box-sizing: border-box;">${currentStatus}</span>`;
+                const statusBadgeHtml = `<span class="${badgeClass}" style="display: block; width: 100%; text-align: center; padding: 8px 12px; border-radius: 6px; font-weight: bold; font-size: 12px; box-sizing: border-box;">${currentStatus}</span>`;
                 const targetDate = app.preferredDate || app.targetDate || app.confirmedDate || dateStr;
                 const rawName = app.applicantName || app.details?.applicantName || `${app.details?.applicantFirstName || ''} ${app.details?.applicantLastName || ''}`.trim();
                 const rawEmail = app.applicantEmail || app.details?.applicantEmail || app.email || '';
                 const hasGuestPriest = Boolean(app.details?.hasGuestPriest);
                 const rawPhone = app.details?.phone || app.phone || 'N/A';
-                // Safely scoped per-application flags
+
                 const isWalkIn = Boolean(
                     app.details?.walkInAccommodation ||
                     app.isWalkIn ||
@@ -2551,64 +2409,45 @@
 
                 let minRequired = reqConfig[sacramentKey] ?? 0;
                 if (sacramentKey === 'wedding' && hasGuestPriest) {
-                    minRequired += 1; // 9 total when Guest Priest is selected
-                }
-                let contactInfo = 'N/A';
-
-                if (isWalkIn) {
-                    contactInfo = rawName
-                        ? `<strong>${rawName}</strong><br><small style="color:#555;">${rawPhone}</small>`
-                        : `<small style="color:#555;">${rawPhone}</small>`;
-                } else {
-                    contactInfo = rawName
-                        ? `<strong>${rawName}</strong><br><small style="color:#555;">${rawEmail || 'N/A'}</small>`
-                        : (rawEmail || 'N/A');
+                    minRequired += 1;
                 }
 
-                // --- ROBUST DOCUMENT COUNTING FOR ADMIN TABLE ---
-                let uploadedCount = getNormalizedDocuments(app.documents).length;
+                const contactInfo = isWalkIn
+                    ? (rawName ? `<strong>${rawName}</strong><br><small style="color:#555;">${rawPhone}</small>` : `<small style="color:#555;">${rawPhone}</small>`)
+                    : (rawName ? `<strong>${rawName}</strong><br><small style="color:#555;">${rawEmail || 'N/A'}</small>` : (rawEmail || 'N/A'));
 
-                // Walk-in applicants submit & verify physical documents over the counter
+                const uploadedCount = getNormalizedDocuments(app.documents).length;
                 const isDocComplete = isWalkIn || (uploadedCount >= minRequired);
 
-                // --- CLEAN & COMPACT DOCUMENT STATUS ---
                 let filesHtml = '';
-                if (isWalkIn) {
-                    filesHtml = `<span style="background: #27ae60; color: white; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold; display: inline-block;"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-check"></use></svg> Complete (Walk-In OTC)</span>`;
-                } else if (minRequired === 0) {
-                    filesHtml = `<span style="background: #27ae60; color: white; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold; display: inline-block;"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-check"></use></svg> Complete</span>`;
+                if (isWalkIn || minRequired === 0) {
+                    filesHtml = `<span style="background: #27ae60; color: white; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold; display: inline-block;"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-check"></use></svg> Complete${isWalkIn ? ' (Walk-In OTC)' : ''}</span>`;
+                } else if (isDocComplete) {
+                    filesHtml = `<span style="background: #27ae60; color: white; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold; display: inline-block;"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-check"></use></svg> Complete (${uploadedCount}/${minRequired})</span>`;
                 } else {
-                    if (isDocComplete) {
-                        filesHtml = `<span style="background: #27ae60; color: white; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold; display: inline-block;"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-check"></use></svg> Complete (${uploadedCount}/${minRequired})</span>`;
-                    } else {
-                        filesHtml = `<span style="background: #e67e22; color: white; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold; display: inline-block;"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-alert-triangle"></use></svg> Incomplete (${uploadedCount}/${minRequired})</span>`;
-                    }
+                    filesHtml = `<span style="background: #e67e22; color: white; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold; display: inline-block;"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-alert-triangle"></use></svg> Incomplete (${uploadedCount}/${minRequired})</span>`;
                 }
 
-                // --- TAB-SPECIFIC ACTION BUTTONS (ACTIVE INBOX VS MARKED AS DONE) ---
                 let actionButtonsHtml = '';
-
                 if (showArchivedView) {
-                    // --- MARKED AS DONE VIEW ---
                     const hasCertificateUploaded = Boolean(app.certificateUploaded || app.digitalCertificate);
                     const detailsBtn = `<button type="button" onclick="event.stopPropagation(); openAdminUpdateModal('${app.id}')" style="background: #4a0e17; color: #ffffff;"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-eye"></use></svg> Details</button>`;
 
                     if (!hasCertificateUploaded) {
                         actionButtonsHtml = `
-                            ${detailsBtn}
-                            <button type="button" onclick="event.stopPropagation(); openCertificateUploadModal('${app.id}')" style="background: #0284c7; color: #ffffff;"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-upload"></use></svg> Upload Cert</button>
-                            <button type="button" onclick="event.stopPropagation(); showAlert('Action Denied: You must upload the official digital certificate before marking this application as done.')" style="background: #aab7b8; color: #ffffff;" title="Certificate Required">Mark as Done</button>
-                        `;
+                    ${detailsBtn}
+                    <button type="button" onclick="event.stopPropagation(); openCertificateUploadModal('${app.id}')" style="background: #0284c7; color: #ffffff;"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-upload"></use></svg> Upload Cert</button>
+                    <button type="button" onclick="event.stopPropagation(); showAlert('Action Denied: You must upload the official digital certificate before marking this application as done.')" style="background: #aab7b8; color: #ffffff;" title="Certificate Required">Mark as Done</button>
+                `;
                     } else {
                         const certViewerId = registerDocumentForViewer(app.digitalCertificate?.name || 'Archdiocesan_Certificate.pdf', app.digitalCertificate?.data);
                         actionButtonsHtml = `
-                            ${detailsBtn}
-                            <button type="button" onclick="event.stopPropagation(); viewDocumentById('${certViewerId}')" style="background: #16a34a; color: #ffffff;"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-eye"></use></svg> View Cert</button>
-                            <button type="button" onclick="event.stopPropagation(); toggleArchive('${app.id}')" class="btn-action" style="background: #16a34a; color: #ffffff;" title="Mark as Done"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-check"></use></svg> Done</button>
-                        `;
+                    ${detailsBtn}
+                    <button type="button" onclick="event.stopPropagation(); viewDocumentById('${certViewerId}')" style="background: #16a34a; color: #ffffff;"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-eye"></use></svg> View Cert</button>
+                    <button type="button" onclick="event.stopPropagation(); toggleArchive('${app.id}')" class="btn-action" style="background: #16a34a; color: #ffffff;" title="Mark as Done"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-check"></use></svg> Done</button>
+                `;
                     }
                 } else {
-                    // --- ACTIVE INBOX VIEW ---
                     const isPaymentReady = app.paymentConfirmed || (app.status || '').includes('Scheduled') || (app.status || '') === 'Completed';
                     const isRescheduleReq = (app.status || '').toLowerCase().includes('reschedule requested');
 
@@ -2623,47 +2462,55 @@
                         scheduleBtnHtml = `<button type="button" onclick="event.stopPropagation(); openAppointmentModal('${app.id}')" style="background: ${btnBg}; color: #ffffff;"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-calendar"></use></svg> ${btnLabel}</button>`;
                     }
 
-                    const hasCertificateUploaded = Boolean(app.certificateUploaded || app.digitalCertificate);
                     const isCompletedStatus = (app.status || '').trim().toLowerCase() === 'completed';
-
-                    let markAsDoneBtnHtml = '';
-                    if (!isCompletedStatus) {
-                        markAsDoneBtnHtml = `<button type="button" onclick="event.stopPropagation(); showAlert('Action Denied: Application can only be marked as done once its status is set to Completed.')" style="background: #aab7b8; color: #ffffff;" title="Status must be Completed">Mark as Done</button>`;
-                    } else {
-                        markAsDoneBtnHtml = `<button type="button" onclick="event.stopPropagation(); toggleArchive('${app.id}')" class="btn-action" style="background: #16a34a; color: #ffffff;" title="Mark as Done"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-check"></use></svg> Mark as Done</button>`;
-                    }
+                    const markAsDoneBtnHtml = !isCompletedStatus
+                        ? `<button type="button" onclick="event.stopPropagation(); showAlert('Action Denied: Application can only be marked as done once its status is set to Completed.')" style="background: #aab7b8; color: #ffffff;" title="Status must be Completed">Mark as Done</button>`
+                        : `<button type="button" onclick="event.stopPropagation(); toggleArchive('${app.id}')" class="btn-action" style="background: #16a34a; color: #ffffff;" title="Mark as Done"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-check"></use></svg> Mark as Done</button>`;
 
                     actionButtonsHtml = `
-                        <button type="button" onclick="event.stopPropagation(); openAdminUpdateModal('${app.id}')" style="background: #4a0e17; color: #ffffff;"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-eye"></use></svg> Details</button>
-                        ${scheduleBtnHtml}
-                        ${markAsDoneBtnHtml}
-                    `;
+                <button type="button" onclick="event.stopPropagation(); openAdminUpdateModal('${app.id}')" style="background: #4a0e17; color: #ffffff;"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-eye"></use></svg> Details</button>
+                ${scheduleBtnHtml}
+                ${markAsDoneBtnHtml}
+            `;
                 }
 
-                html += `
-                <tr style="${app.archived ? 'opacity: 0.7; background-color: #f9f9f9;' : ''}">
-                    <td><strong>${app.referenceId || 'N/A'}</strong></td>
-                    <td><strong>${sacramentTitle}</strong></td>
-                    <td>${contactInfo}</td>
-                    <td>${targetDate}</td>
-                    <td>${filesHtml}</td>
-                    <td class="px-4 py-3 whitespace-nowrap">
-                        ${statusBadgeHtml}
-                        ${app.status && app.status.toLowerCase().includes('reschedule requested') && app.requestedNewDate ? `
-                            <div style="background: #fffbeb; border: 1px solid #fde68a; padding: 6px 8px; border-radius: 4px; margin-top: 6px; font-size: 11px; color: #92400e;">
-                                <strong>New Date Requested:</strong> ${app.requestedNewDate}<br>
-                                <strong>Reason:</strong> ${app.rescheduleReason || 'No reason provided'}
-                            </div>
-                        ` : ''}
-                    </td>
-                    <td>
-                        <div class="action-btn-group">
-                            ${actionButtonsHtml}
-                        </div>
-                    </td>
-                </tr>`;
-            });
-            tbody.innerHTML = html;
+                return `
+        <tr style="${app.archived ? 'opacity: 0.7; background-color: #f9f9f9;' : ''}">
+            <td><strong>${app.referenceId || 'N/A'}</strong></td>
+            <td><strong>${sacramentTitle}</strong></td>
+            <td>${contactInfo}</td>
+            <td>${targetDate}</td>
+            <td>${filesHtml}</td>
+            <td class="px-4 py-3 whitespace-nowrap">
+                ${statusBadgeHtml}
+                ${app.status && app.status.toLowerCase().includes('reschedule requested') && app.requestedNewDate ? `
+                    <div style="background: #fffbeb; border: 1px solid #fde68a; padding: 6px 8px; border-radius: 4px; margin-top: 6px; font-size: 11px; color: #92400e;">
+                        <strong>New Date Requested:</strong> ${app.requestedNewDate}<br>
+                        <strong>Reason:</strong> ${app.rescheduleReason || 'No reason provided'}
+                    </div>
+                ` : ''}
+            </td>
+            <td>
+                <div class="action-btn-group">
+                    ${actionButtonsHtml}
+                </div>
+            </td>
+        </tr>`;
+            }
+
+            function renderNextChunk() {
+                if (currentToken !== renderTableToken) return;
+                const slice = filtered.slice(index, index + CHUNK_SIZE);
+                index += CHUNK_SIZE;
+                if (slice.length > 0) {
+                    tbody.insertAdjacentHTML('beforeend', slice.map(buildRowHtml).join(''));
+                }
+                if (index < filtered.length) {
+                    requestAnimationFrame(renderNextChunk);
+                }
+            }
+
+            renderNextChunk();
         }
 
         async function openAdminUpdateModal(appId) {
@@ -2678,19 +2525,8 @@
             document.getElementById('adminNotesInput').value = app.adminNotes || '';
 
             // --- 2. PAYMENT CONFIRMATION CHECKBOX & DISABLED STATE ---
-            const paymentCheckbox = document.getElementById('adminPaymentConfirmedCheck');
-            const hasPaymentProof = Boolean(app.paymentProof);
-            paymentCheckbox.checked = Boolean(app.paymentConfirmed);
-            paymentCheckbox.disabled = !hasPaymentProof;
-            if (!hasPaymentProof) {
-                paymentCheckbox.parentElement.style.opacity = '0.6';
-                paymentCheckbox.parentElement.style.cursor = 'not-allowed';
-                paymentCheckbox.title = 'Payment proof has not been uploaded by the parishioner yet.';
-            } else {
-                paymentCheckbox.parentElement.style.opacity = '1';
-                paymentCheckbox.parentElement.style.cursor = 'pointer';
-                paymentCheckbox.title = '';
-            }
+
+
 
             // --- 3. CLEAN & FORMATTED DETAILS PARSER (Baptism, Wedding, Funeral) ---
             let formattedDetails = '<em style="color:#666;">No additional details.</em>';
@@ -2839,17 +2675,48 @@
             }
 
             // --- 5. PAYMENT PROOF PARSER ---
+            // --- 5. PAYMENT PROOF PARSER ---
             let paymentProofHtml = '<em style="color:#666; font-size: 12px;">No payment receipt uploaded yet.</em>';
             if (app.paymentProof) {
-                let proofName = app.paymentProof.name || 'GCash_Receipt.png';
-                let proofUrl = app.paymentProof.data || app.paymentProof;
-                let proofViewerId = registerDocumentForViewer(proofName, proofUrl);
+                const proofName = app.paymentProof.name || 'GCash_Receipt.png';
+                const proofUrl = app.paymentProof.data || app.paymentProof;
+                const proofViewerId = registerDocumentForViewer(proofName, proofUrl);
                 paymentProofHtml = `
-            <div style="margin: 4px 0; display: flex; align-items: center; gap: 8px; background: #e8f5e9; padding: 8px; border-radius: 4px; border: 1px solid #c8e6c9;">
-                <span style="font-size: 12px; font-weight: bold; color: #2e7d32;"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-credit-card"></use></svg> GCash Receipt: ${proofName}</span>
-                <button type="button" onclick="viewDocumentById('${proofViewerId}')" style="background: #2e7d32; color: white; border: none; padding: 3px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: bold;"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-eye"></use></svg> View Payment Proof</button>
-            </div>`;
+                <div style="margin: 4px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #e8f5e9; padding: 8px 10px; border-radius: 4px; border: 1px solid #c8e6c9; flex-wrap: wrap;">
+                    <span style="font-size: 12px; font-weight: bold; color: #2e7d32;">
+                        <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-credit-card"></use></svg> GCash Receipt: ${proofName}
+                    </span>
+                    <button type="button" onclick="viewDocumentById('${proofViewerId}')" style="background: #2e7d32; color: white; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: bold;">
+                        <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-eye"></use></svg> View Payment Proof
+                    </button>
+                </div>`;
             }
+
+            const paymentStatusBadge = app.paymentConfirmed
+                ? `<span style="font-weight: bold; color: #16a34a;">✓ Confirmed & Paid</span>`
+                : app.paymentReuploadRequested
+                    ? `<span style="font-weight: bold; color: #dc2626;">↻ Reupload Requested from Parishioner</span>`
+                    : `<span style="font-weight: bold; color: #e67e22;">◷ Pending Verification</span>`;
+
+            const hasPaymentProof = Boolean(app.paymentProof);
+
+            const paymentActionsHtml = `
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+                    <button type="button"
+                        onclick="markPaymentVerified('${app.id}')"
+                        ${!hasPaymentProof ? 'disabled title="No payment proof uploaded yet"' : ''}
+                        style="background: ${hasPaymentProof ? '#1e5631' : '#94a3b8'}; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; font-size: 12px; opacity: ${hasPaymentProof ? '1' : '0.65'}; cursor: ${hasPaymentProof ? 'pointer' : 'not-allowed'}; display: inline-flex; align-items: center; gap: 5px;">
+                        <svg class="ui-icon" aria-hidden="true"><use href="#ui-check"></use></svg> Mark as Verified
+                    </button>
+
+                    <button type="button"
+                        onclick="requestNewPaymentProof('${app.id}')"
+                        ${!hasPaymentProof ? 'disabled title="No payment proof uploaded yet"' : ''}
+                        style="background: ${hasPaymentProof ? '#b45309' : '#94a3b8'}; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; font-size: 12px; opacity: ${hasPaymentProof ? '1' : '0.65'}; cursor: ${hasPaymentProof ? 'pointer' : 'not-allowed'}; display: inline-flex; align-items: center; gap: 5px;">
+                        <svg class="ui-icon" aria-hidden="true"><use href="#ui-refresh-cw"></use></svg> Request New
+                    </button>
+                </div>
+            `;
 
             // --- 6. RENDER MODAL HTML ---
             document.getElementById('applicantInfoSection').innerHTML = `
@@ -2869,10 +2736,11 @@
             </button>
 
             <strong style="color: #1e5631; display: block; margin-bottom: 4px;"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-credit-card"></use></svg> Payment Proof / GCash Receipt:</strong>
-            <div style="margin-bottom: 8px;">${paymentProofHtml}</div>
-            <div style="font-size: 13px; margin-top: 6px;">
-                Payment Verification Status: <span style="font-weight: bold; color: ${app.paymentConfirmed ? '#27ae60' : '#e67e22'};">${app.paymentConfirmed ? '<svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-check"></use></svg> Confirmed & Paid' : '<svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ui-clock"></use></svg> Pending Verification'}</span>
+            <div style="margin-bottom: 6px;">${paymentProofHtml}</div>
+            <div style="font-size: 13px; margin-top: 4px;">
+                Payment Verification Status: ${paymentStatusBadge}
             </div>
+            ${paymentActionsHtml}
         </div>
     `;
 
@@ -2943,16 +2811,16 @@
             const confirmedDate = document.getElementById('adminConfirmedDate').value;
             const confirmedTime = document.getElementById('adminConfirmedTime').value;
             const adminNotes = document.getElementById('adminNotesInput').value;
-            const paymentConfirmed = document.getElementById('adminPaymentConfirmedCheck').checked;
 
             const app = await db.applications.get(numericId);
             if (!app) return;
 
+            const paymentConfirmed = Boolean(app.paymentConfirmed);
             const currentUser = JSON.parse(localStorage.getItem('currentAdminUser')) || { fullName: 'Secretariat' };
             const historyEntry = {
                 oldStatus: app.status || 'Pending',
                 newStatus: newStatus,
-                adminNote: adminNotes + (paymentConfirmed && !app.paymentConfirmed ? ' [Payment Confirmed]' : ''),
+                adminNote: adminNotes,
                 changedAt: new Date().toISOString(),
                 changedBy: currentUser.fullName
             };
@@ -2967,7 +2835,6 @@
                 statusHistory: updatedHistory
             });
 
-            // Call right after db.applications.update(...)
             if (app.userId && app.userId !== 'STAFF-WALKIN-USER') {
                 await dispatchSystemNotification({
                     targetUserId: Number(app.userId) || app.userId,
@@ -3003,28 +2870,6 @@
             }
         }
 
-        async function toggleArchive(id) {
-            const numericId = isNaN(id) ? id : Number(id);
-            const record = rawApplicationsData.find(a => String(a.id) === String(id));
-            if (!record) return;
-
-            const newArchivedState = !record.archived;
-            const updatePayload = {
-                archived: newArchivedState
-            };
-
-            if (newArchivedState) {
-                if ((record.status || '').trim().toLowerCase() !== 'completed') {
-                    showAlert('Action Denied: Application can only be marked as done once its status is Completed.');
-                    return;
-                }
-                updatePayload.status = 'Completed';
-            }
-
-            await db.applications.update(numericId, updatePayload);
-            fetchApplications();
-        }
-
         let activeSchedulingStage = 'seminar'; // Tracks whether we are scheduling seminar or ceremony
 
         // Function to handle switching months in the appointment modal calendar
@@ -3043,106 +2888,193 @@
 
             const year = currentApptCalDate.getFullYear();
             const month = currentApptCalDate.getMonth();
-            const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            const monthNames = [
+                "January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"
+            ];
             labelEl.textContent = `${monthNames[month]} ${year}`;
 
             const firstDayIndex = new Date(year, month, 1).getDay();
             const totalDays = new Date(year, month + 1, 0).getDate();
 
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
             const sacramentType = (activeSchedulingApp.sacramentType || '').toLowerCase();
-            const isGroupBap = sacramentType.includes('group') || sacramentType === 'baptism';
             const isIndivBap = sacramentType.includes('individual');
+            const isGroupBap = !isIndivBap && (sacramentType.includes('group') || sacramentType.includes('baptism'));
+            const isWedding = sacramentType.includes('wedding');
             const isFuneral = sacramentType.includes('funeral');
 
-            // Extract original date and requested reschedule date for highlighting
-            const originalDateStr = activeSchedulingApp.confirmedDate || activeSchedulingApp.preferredDate || '';
-            const targetReschedStr = activeSchedulingApp.requestedNewDate || '';
+            const sacramentGroup = isWedding
+                ? 'wedding'
+                : isFuneral
+                    ? 'funeral'
+                    : (isIndivBap || isGroupBap || sacramentType.includes('baptism'))
+                        ? 'baptism'
+                        : '';
+
+            const shouldMarkTaken = activeSchedulingStage === 'ceremony' && !isGroupBap && Boolean(sacramentGroup);
+            const sourceApps = typeof rawApplicationsData !== 'undefined' && Array.isArray(rawApplicationsData)
+                ? rawApplicationsData
+                : [];
+
+            const takenCeremonyDates = new Set(
+                shouldMarkTaken
+                    ? sourceApps
+                        .filter(a => {
+                            if (!a || String(a.id) === String(activeSchedulingApp.id) || a.archived) return false;
+                            const st = (a.status || '').toLowerCase();
+                            if (!st.includes('ceremony') && st !== 'approved' && st !== 'completed') return false;
+
+                            const existingType = (a.sacramentType || '').toLowerCase();
+                            if (isIndivBap) {
+                                return existingType.includes('individual') || existingType.includes('baptism');
+                            }
+                            return existingType.includes(sacramentGroup);
+                        })
+                        .map(a => String(a.confirmedDate || a.preferredDate || '').slice(0, 10))
+                        .filter(Boolean)
+                    : []
+            );
+
+            const originalDateStr = String(activeSchedulingApp.confirmedDate || activeSchedulingApp.preferredDate || '').slice(0, 10);
+            const targetReschedStr = String(activeSchedulingApp.requestedNewDate || '').slice(0, 10);
 
             let html = '';
-            for (let i = 0; i < firstDayIndex; i++) { html += `<div></div>`; }
+            for (let i = 0; i < firstDayIndex; i++) {
+                html += `<div></div>`;
+            }
 
             for (let day = 1; day <= totalDays; day++) {
                 const dateString = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                const cellDate = new Date(dateString);
-                cellDate.setHours(0, 0, 0, 0);
+                const cellDate = new Date(year, month, day);
                 const dayOfWeek = cellDate.getDay();
+                const isPast = cellDate < today;
+                const isTaken = takenCeremonyDates.has(dateString);
 
-                let isAllowed = true;
-                let badgeText = activeSchedulingStage === 'ceremony' ? 'Ceremony Slot' : 'Seminar Slot';
-                let badgeColor = '#2e7d32';
+                let isAllowed = !isPast && !isTaken;
+                let badgeText = isPast
+                    ? 'Past'
+                    : isTaken
+                        ? 'Taken'
+                        : (activeSchedulingStage === 'ceremony' ? 'Ceremony Slot' : 'Seminar Slot');
+                let badgeColor = (isPast || isTaken) ? '#991b1b' : '#2e7d32';
 
-                if (isFuneral) {
-                    isAllowed = (dayOfWeek !== 1);
-                    badgeText = 'Chapel Slot';
-                } else if (activeSchedulingStage === 'ceremony') {
-                    if (isGroupBap) {
-                        isAllowed = (dayOfWeek === 0 || dayOfWeek === 6);
-                        badgeText = isAllowed ? 'Group Bap' : 'Sat/Sun Only';
-                    } else if (isIndivBap) {
-                        isAllowed = (dayOfWeek >= 2 && dayOfWeek <= 5);
-                        badgeText = isAllowed ? 'Indiv Bap' : 'Tue-Fri Only';
-                    } else if (sacramentType.includes('wedding')) {
-                        isAllowed = (dayOfWeek >= 2 && dayOfWeek <= 6);
-                        badgeText = isAllowed ? 'Wedding Slot' : 'Restricted';
+                if (!isPast && !isTaken) {
+                    if (isFuneral) {
+                        isAllowed = (dayOfWeek !== 1);
+                        badgeText = isAllowed ? 'Chapel Slot' : 'Mon Closed';
+                    } else if (activeSchedulingStage === 'ceremony') {
+                        if (isIndivBap) {
+                            isAllowed = (dayOfWeek >= 2 && dayOfWeek <= 5);
+                            badgeText = isAllowed ? 'Indiv Bap' : 'Tue–Fri Only';
+                        } else if (isGroupBap) {
+                            isAllowed = (dayOfWeek === 0 || dayOfWeek === 6);
+                            badgeText = isAllowed ? 'Group Bap' : 'Sat/Sun Only';
+                        } else if (isWedding) {
+                            isAllowed = (dayOfWeek >= 2 && dayOfWeek <= 6);
+                            badgeText = isAllowed ? 'Wedding Slot' : 'Tue–Sat Only';
+                        }
+                    } else if (activeSchedulingStage === 'seminar') {
+                        if (sacramentType.includes('baptism')) {
+                            isAllowed = (dayOfWeek === 6);
+                            badgeText = isAllowed ? 'Bap Seminar' : 'Sat Only';
+                        } else if (isWedding) {
+                            const isFirstSunday = (dayOfWeek === 0 && day <= 7);
+                            isAllowed = isFirstSunday;
+                            badgeText = isAllowed ? 'Pre-Cana' : '1st Sun Only';
+                        }
                     }
-                } else if (activeSchedulingStage === 'seminar') {
-                    if (sacramentType.includes('baptism')) {
-                        isAllowed = (dayOfWeek === 6); // Saturdays only
-                        badgeText = isAllowed ? 'Bap Seminar' : 'Saturday Only';
-                    } else if (sacramentType.includes('wedding')) {
-                        const isFirstSunday = (dayOfWeek === 0 && day <= 7); // 1st Sunday of the month
-                        isAllowed = isFirstSunday;
-                        badgeText = isAllowed ? 'Pre-Cana' : '1st Sunday Only';
-                    }
+                    if (!isAllowed) badgeColor = '#9ca3af';
                 }
 
-                // Default cell styling
                 let bgStyle = '#f0f2f5';
                 let textStyle = '#050505';
                 let borderStyle = '1px solid transparent';
 
-                // Highlight Logic for Original Date vs Targeted Reschedule Date
-                if (dateString === originalDateStr) {
-                    bgStyle = '#e2e8f0'; // Neutral gray-blue for original date
-                    textStyle = '#1e293b';
-                    borderStyle = '2px dashed #64748b';
-                    badgeText = 'Original Date';
-                    badgeColor = '#475569';
-                }
-
-                if (dateString === targetReschedStr) {
-                    bgStyle = '#fef3c7'; // Amber highlight for parishioner's requested new date
-                    textStyle = '#92400e';
-                    borderStyle = '2px solid #d97706';
-                    badgeText = 'Requested New';
-                    badgeColor = '#b45309';
-                }
-
-                // If explicitly selected by admin in modal
-                if (selectedApptDateStr === dateString) {
-                    bgStyle = '#1877f2';
-                    textStyle = '#ffffff';
-                    borderStyle = '2px solid #000000';
-                    badgeText = 'Selected';
-                    badgeColor = '#ffffff';
-                }
-
-                if (!isAllowed) {
+                if (isPast) {
+                    bgStyle = '#e5e7eb';
+                    textStyle = '#9ca3af';
+                    badgeText = 'Past';
+                    badgeColor = '#9ca3af';
+                } else if (isTaken) {
+                    bgStyle = '#fee2e2';
+                    textStyle = '#991b1b';
+                    borderStyle = '1px solid #fca5a5';
+                    badgeText = 'Taken';
+                    badgeColor = '#991b1b';
+                } else if (!isAllowed) {
                     bgStyle = '#f4f2f2';
                     textStyle = '#b0b3b8';
-                    badgeText = 'Closed';
+                    badgeColor = '#9ca3af';
+                } else {
+                    if (dateString === originalDateStr) {
+                        bgStyle = '#e2e8f0';
+                        textStyle = '#1e293b';
+                        borderStyle = '2px dashed #64748b';
+                        badgeText = 'Original Date';
+                        badgeColor = '#475569';
+                    }
+                    if (dateString === targetReschedStr) {
+                        bgStyle = '#fef3c7';
+                        textStyle = '#92400e';
+                        borderStyle = '2px solid #d97706';
+                        badgeText = 'Requested New';
+                        badgeColor = '#b45309';
+                    }
+                    if (selectedApptDateStr === dateString) {
+                        bgStyle = '#1877f2';
+                        textStyle = '#ffffff';
+                        borderStyle = '2px solid #000000';
+                        badgeText = 'Selected';
+                        badgeColor = '#ffffff';
+                    }
                 }
 
                 html += `
-        <div onclick="${isAllowed ? `selectApptCalendarDate('${dateString}')` : ''}" style="background: ${bgStyle}; color: ${textStyle}; border: ${borderStyle}; padding: 6px 2px; border-radius: 6px; cursor: ${isAllowed ? 'pointer' : 'not-allowed'}; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 42px;">
-            <strong>${day}</strong>
-            <span style="font-size: 8px; font-weight: bold; color: ${badgeColor};">${badgeText}</span>
-        </div>`;
+                <div onclick="${isAllowed ? `selectApptCalendarDate('${dateString}')` : ''}" style="background: ${bgStyle}; color: ${textStyle}; border: ${borderStyle}; opacity: ${isAllowed ? '1' : '0.6'}; padding: 6px 2px; border-radius: 6px; cursor: ${isAllowed ? 'pointer' : 'not-allowed'}; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 42px;">
+                    <strong>${day}</strong>
+                    <span style="font-size: 8px; font-weight: bold; color: ${badgeColor};">${badgeText}</span>
+                </div>`;
             }
+
             gridEl.innerHTML = html;
         }
 
         let selectedPriestId = null;
+
+        async function findCeremonyConflicts({ sacramentType, dateStr, timeSlot = '', excludeId = null }) {
+            if (!dateStr) return [];
+            const normalizedDate = dateStr.slice(0, 10);
+            const targetType = (sacramentType || '').toLowerCase();
+
+            const sourceList = (Array.isArray(rawApplicationsData) && rawApplicationsData.length > 0)
+                ? rawApplicationsData
+                : await db.applications.toArray();
+
+            return sourceList.filter(app => {
+                if (excludeId !== null && String(app.id) === String(excludeId)) return false;
+                if (app.archived) return false;
+
+                const status = (app.status || '').toLowerCase();
+                if (status === 'rejected' || status === 'cancelled') return false;
+                if (!status.includes('ceremony') && status !== 'approved' && status !== 'completed') return false;
+
+                const bookedDate = (app.confirmedDate || app.preferredDate || '').slice(0, 10);
+                if (bookedDate !== normalizedDate) return false;
+
+                const existingType = (app.sacramentType || '').toLowerCase();
+                const sameServiceGroup =
+                    (targetType.includes('wedding') && existingType.includes('wedding')) ||
+                    (targetType.includes('funeral') && existingType.includes('funeral')) ||
+                    (targetType.includes('baptism') && existingType.includes('baptism'));
+
+                if (!sameServiceGroup) return false;
+                if (targetType.includes('group')) return false;
+                return true;
+            });
+        }
 
         async function openAppointmentModal(appId) {
             let app = rawApplicationsData.find(a => String(a.id) === String(appId)) || await db.applications.get(Number(appId) || appId);
@@ -3231,6 +3163,7 @@
             }
 
             // Populate a helpful summary box inside appointment modal showing parishioner's requested span/details
+            // Populate a helpful summary box inside appointment modal showing parishioner's requested span/details
             const summaryBox = document.getElementById('appointmentAppSummary');
             if (summaryBox) {
                 let detailsText = `<strong>Applicant:</strong> ${app.applicantName || 'N/A'} | <strong>Requested Date:</strong> ${parishionerTargetDate || 'None'}`;
@@ -3240,6 +3173,36 @@
                 }
                 summaryBox.innerHTML = detailsText;
             }
+
+            // ▼▼▼ PUT THE CEREMONY CONFLICT CHECK RIGHT HERE ▼▼▼
+            if (activeSchedulingStage === 'ceremony' && parishionerTargetDate) {
+                const conflicts = await findCeremonyConflicts({
+                    sacramentType: app.sacramentType,
+                    dateStr: parishionerTargetDate,
+                    timeSlot: app.confirmedTime || defaultTime,
+                    excludeId: app.id
+                });
+
+                if (conflicts.length > 0) {
+                    const conflictNames = conflicts
+                        .map(c => `${c.applicantName || 'Parishioner'} (${c.referenceId || 'N/A'})`)
+                        .join(', ');
+
+                    if (summaryBox) {
+                        summaryBox.innerHTML += `
+                            <div style="margin-top: 8px; padding: 8px 10px; background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid #991b1b; border-radius: 4px; color: #991b1b; font-size: 12px;">
+                                <strong>Schedule Conflict Detected:</strong> ${conflictNames} already has a ceremony scheduled on <strong>${parishionerTargetDate}</strong>. Please pick a new date on the calendar below to reschedule.
+                            </div>
+                        `;
+                    }
+
+                    showAlert(
+                        `Someone has already taken the ceremony schedule on ${parishionerTargetDate} (${conflictNames}). Please select a new date to reschedule this appointment.`,
+                        'Ceremony Schedule Taken'
+                    );
+                }
+            }
+            // ▲▲▲ END OF CEREMONY CONFLICT CHECK ▲▲▲
 
             openModal('appointmentModal');
             renderApptCalendar();
@@ -3298,6 +3261,29 @@
             const confirmedTime = document.getElementById('apptConfirmedTime').value;
             const adminNotes = document.getElementById('apptAdminNotes').value;
 
+            const updatedApp = await db.applications.get(numericId);
+
+            // For ceremonies only, prevent confirming a date already taken by another ceremony
+            if (activeSchedulingStage === 'ceremony') {
+                const conflicts = await findCeremonyConflicts({
+                    sacramentType: activeSchedulingApp?.sacramentType || updatedApp?.sacramentType || '',
+                    dateStr: confirmedDate,
+                    timeSlot: confirmedTime,
+                    excludeId: numericId
+                });
+
+                if (conflicts.length > 0) {
+                    const conflictNames = conflicts
+                        .map(c => `${c.applicantName || 'Parishioner'} (${c.referenceId || 'N/A'})`)
+                        .join(', ');
+                    showAlert(
+                        `Cannot confirm ${confirmedDate}: that ceremony schedule is already taken by ${conflictNames}. Please choose another available date.`,
+                        'Reschedule Required'
+                    );
+                    return;
+                }
+            }
+
             let updatePayload = {
                 confirmedDate: confirmedDate,
                 confirmedTime: confirmedTime,
@@ -3308,20 +3294,18 @@
             if (activeSchedulingStage === 'ceremony') {
                 const assignedPriest = selectedPriestId || document.getElementById('apptAssignedPriestId').value;
                 if (!assignedPriest) {
-                    alert('Please select an officiating priest from the card selector.');
+                    showAlert('Please select an officiating priest from the card selector.', 'Officiating Priest Required');
                     return;
                 }
                 updatePayload.assignedPriest = assignedPriest;
             }
 
-            // Fetch the updated record to get userId and referenceId
-            const updatedApp = await db.applications.get(numericId);
             if (updatedApp && updatedApp.userId && updatedApp.userId !== 'STAFF-WALKIN-USER') {
                 await dispatchSystemNotification({
                     targetUserId: Number(updatedApp.userId) || updatedApp.userId,
                     referenceId: updatedApp.referenceId,
                     title: `Schedule Confirmed (${updatedApp.sacramentType})`,
-                    message: `Your ceremony/seminar is confirmed for ${confirmedDate} at ${confirmedTime}.`,
+                    message: `Your ${activeSchedulingStage} is confirmed for ${confirmedDate} at ${confirmedTime}.`,
                     category: 'parishioner'
                 });
             }
@@ -3369,24 +3353,6 @@
             return true;
         }
 
-        async function handleAppointmentSubmit(event) {
-            event.preventDefault();
-            const appId = document.getElementById('apptAppId').value;
-            const numericId = isNaN(appId) ? appId : Number(appId);
-            const confirmedDate = document.getElementById('apptConfirmedDate').value;
-            const confirmedTime = document.getElementById('apptConfirmedTime').value;
-            const adminNotes = document.getElementById('apptAdminNotes').value;
-
-            await db.applications.update(numericId, {
-                confirmedDate: confirmedDate,
-                confirmedTime: confirmedTime,
-                status: 'Approved',
-                adminNotes: adminNotes
-            });
-            closeModal('appointmentModal');
-            fetchApplications();
-        }
-
 
         // Keep uploaded file data out of inline HTML attributes.
         window.__adminDocumentViewerItems = window.__adminDocumentViewerItems || {};
@@ -3420,8 +3386,10 @@
                 fileName = fileValue.name || fileName;
                 fileValue = fileValue.data || fileValue.url || fileValue.fileUrl || fileValue.content || '';
             }
-            if (fileValue instanceof Blob) fileValue = URL.createObjectURL(fileValue);
-            if (typeof fileValue !== 'string') fileValue = '';
+            if (fileValue instanceof Blob) {
+                fileValue = URL.createObjectURL(fileValue);
+                window.__adminActiveObjectUrls.push(fileValue);
+            } if (typeof fileValue !== 'string') fileValue = '';
 
             if (titleEl) titleEl.textContent = `Preview: ${fileName}`;
             contentEl.innerHTML = '';
@@ -3478,33 +3446,36 @@
 
             const year = currentMasterCalDate.getFullYear();
             const month = currentMasterCalDate.getMonth();
-            const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            const monthNames = [
+                "January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"
+            ];
             labelEl.textContent = `${monthNames[month]} ${year}`;
 
             const firstDayIndex = new Date(year, month, 1).getDay();
             const totalDays = new Date(year, month + 1, 0).getDate();
             const todayStr = new Date().toISOString().split('T')[0];
 
+            // Single pass over rawApplicationsData before rendering day cells
+            const bookingsByDate = getMasterBookingsByDate(rawApplicationsData);
+
             let html = '';
-            for (let i = 0; i < firstDayIndex; i++) { html += `<div style="min-height: 80px;"></div>`; }
+            for (let i = 0; i < firstDayIndex; i++) {
+                html += `<div style="min-height: 80px;"></div>`;
+            }
 
             for (let day = 1; day <= totalDays; day++) {
                 const dateString = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                const dayBookings = rawApplicationsData.filter(app => {
-                    const status = (app.status || '').toLowerCase();
-                    if (app.archived || status === 'rejected') return false;
-                    const appDate = app.confirmedDate || app.preferredDate || '';
-                    return appDate.startsWith(dateString);
-                });
+                const dayBookings = bookingsByDate.get(dateString) || [];
 
                 const isToday = dateString === todayStr;
                 const isSelected = selectedMasterDateStr === dateString;
 
-                let cellBg = isToday ? '#fff8e1' : '#ffffff';
-                let cellBorder = isSelected ? '2px solid #4a0e17' : '1px solid #ccd0d5';
+                const cellBg = isToday ? '#fff8e1' : '#ffffff';
+                const cellBorder = isSelected ? '2px solid #4a0e17' : '1px solid #ccd0d5';
 
                 let eventsHtml = '';
-                dayBookings.forEach(app => {
+                for (const app of dayBookings) {
                     const typeLower = (app.sacramentType || '').toLowerCase();
                     let badgeBg = '#991b1b';
                     if (typeLower.includes('baptism')) badgeBg = '#1877f2';
@@ -3513,15 +3484,38 @@
 
                     const typeText = (app.sacramentType || '').toUpperCase();
                     eventsHtml += `<div style="background: ${badgeBg}; color: white; font-size: 10px; font-weight: bold; padding: 2px 4px; border-radius: 3px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${typeText}</div>`;
-                });
+                }
 
                 html += `
-                <div onclick="inspectMasterDate('${dateString}')" style="background: ${cellBg}; border: ${cellBorder}; border-radius: 6px; padding: 6px; min-height: 85px; cursor: pointer;">
-                    <strong style="font-size: 14px; color: ${isToday ? '#d35400' : '#1c1e21'};">${day}</strong>
-                    <div style="margin-top: 4px; overflow-y: auto; max-height: 50px;">${eventsHtml}</div>
-                </div>`;
+        <div class="master-cal-day" data-date="${dateString}" onclick="inspectMasterDate('${dateString}')" style="background: ${cellBg}; border: ${cellBorder}; border-radius: 6px; padding: 6px; min-height: 85px; cursor: pointer;">
+            <strong style="font-size: 14px; color: ${isToday ? '#d35400' : '#1c1e21'};">${day}</strong>
+            <div style="margin-top: 4px; overflow-y: auto; max-height: 50px;">${eventsHtml}</div>
+        </div>`;
             }
+
             gridEl.innerHTML = html;
+        }
+
+        function getMasterBookingsByDate(apps) {
+            const map = new Map();
+            if (!Array.isArray(apps)) return map;
+
+            for (const app of apps) {
+                if (!app || app.archived) continue;
+                const status = (app.status || '').toLowerCase();
+                if (status === 'rejected') continue;
+
+                const rawDate = app.confirmedDate || app.preferredDate || '';
+                const dateKey = String(rawDate).slice(0, 10);
+                if (!dateKey) continue;
+
+                if (!map.has(dateKey)) {
+                    map.set(dateKey, []);
+                }
+                map.get(dateKey).push(app);
+            }
+
+            return map;
         }
 
         function changeMasterCalMonth(direction) {
@@ -3529,22 +3523,28 @@
             renderMasterParishCalendar();
         }
 
+        function updateMasterCalendarSelection(dateStr) {
+            const cells = document.querySelectorAll('#masterCalendarGrid .master-cal-day');
+            cells.forEach(cell => {
+                const isSelected = cell.dataset.date === dateStr;
+                cell.style.border = isSelected ? '2px solid #4a0e17' : '1px solid #ccd0d5';
+            });
+        }
+
         function inspectMasterDate(dateStr) {
             selectedMasterDateStr = dateStr;
-            renderMasterParishCalendar();
+            updateMasterCalendarSelection(dateStr);
 
             const inspector = document.getElementById('masterDayInspector');
             const titleEl = document.getElementById('masterInspectorTitle');
             const bodyEl = document.getElementById('masterInspectorBody');
+            if (!inspector || !titleEl || !bodyEl) return;
 
             inspector.style.display = 'block';
-            titleEl.textContent = ` Parish Schedule Details for ${dateStr}`;
+            titleEl.textContent = `Parish Schedule Details for ${dateStr}`;
 
-            const dayBookings = rawApplicationsData.filter(app => {
-                if (app.archived || (app.status || '').toLowerCase() === 'rejected') return false;
-                const appDate = app.confirmedDate || app.preferredDate || '';
-                return appDate.startsWith(dateStr);
-            });
+            const bookingsByDate = getMasterBookingsByDate(rawApplicationsData);
+            const dayBookings = bookingsByDate.get(dateStr) || [];
 
             if (dayBookings.length === 0) {
                 bodyEl.innerHTML = `<em style="color: #666;">No scheduled ceremonies or events on this date.</em>`;
@@ -3552,13 +3552,13 @@
             }
 
             let listHtml = `<ul style="margin: 0; padding-left: 18px; line-height: 1.6; color: #1a1a1a;">`;
-            dayBookings.forEach(app => {
+            for (const app of dayBookings) {
                 const type = (app.sacramentType || 'N/A').toUpperCase();
                 const applicant = app.applicantName || app.fullName || 'Unknown';
                 const time = app.confirmedTime || 'Time TBD';
                 const status = app.status || 'Pending';
                 listHtml += `<li><strong>[${type}]</strong> Applicant: ${applicant} — Time: <em>${time}</em> — Status: <span style="color: #27ae60; font-weight: bold;">${status}</span> (Ref: ${app.referenceId})</li>`;
-            });
+            }
             listHtml += `</ul>`;
             bodyEl.innerHTML = listHtml;
         }
@@ -3577,8 +3577,21 @@
                 modal.classList.remove('active');
                 modal.style.display = 'none';
             }
+            if (id === 'fileViewerModal') {
+                const contentEl = document.getElementById('fileViewerContent');
+                const downloadBtn = document.getElementById('fileDownloadBtn');
+                if (contentEl) contentEl.innerHTML = '';
+                if (downloadBtn) downloadBtn.removeAttribute('href');
+                if (Array.isArray(window.__adminActiveObjectUrls)) {
+                    window.__adminActiveObjectUrls.forEach((url) => {
+                        try {
+                            URL.revokeObjectURL(url);
+                        } catch (_) { }
+                    });
+                    window.__adminActiveObjectUrls = [];
+                }
+            }
         }
-
         function showAlert(msg, title = 'Parish Portal Notice') {
             document.getElementById('customAlertTitle').textContent = title;
             document.getElementById('customAlertMessage').textContent = msg;
@@ -3642,7 +3655,7 @@
                 } else if (service === 'Wedding') {
                     serviceNotice.innerHTML = '<strong>Wedding Rule:</strong> At least 30 days advance notice from today. Strictly 1 per day.';
                 } else if (service === 'Funeral') {
-                    serviceNotice.innerHTML = '<strong>Resurrection Chapel:</strong> Click today\'s date to start and span up to 7 days. Past dates and days beyond the span are greyed out.';
+                    serviceNotice.innerHTML = '<strong>Resurrection Chapel:</strong> Click a start date and end date (up to 7 days). Past dates and days beyond the span are greyed out.';
                 }
             }
 
@@ -3656,31 +3669,26 @@
             const now = new Date();
             const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-            const minWeddingDate = new Date(today);
-            minWeddingDate.setDate(minWeddingDate.getDate() + 30);
+            const minWeddingDate = addDaysLocal(today, 30);
+            let funeralState = null;
 
-            const selectedDateInput = document.getElementById('selectedStaffWalkInDate');
-            const selectedDateVal = selectedDateInput ? selectedDateInput.value : '';
-            const startDateObj = parseLocalDateStr(selectedDateVal);
-
-            let wakeDays = 1;
             if (service === 'Funeral') {
-                const rawWake = parseInt(document.getElementById('walkInWakeDays')?.value || '7', 10);
-                wakeDays = Math.min(7, Math.max(1, isNaN(rawWake) ? 7 : rawWake));
+                funeralState = getFuneralRangeState();
+                syncFuneralInputs(funeralState);
             }
 
-            const endDateObj = startDateObj
-                ? new Date(startDateObj.getFullYear(), startDateObj.getMonth(), startDateObj.getDate() + (wakeDays - 1))
-                : null;
+            const selectedDateVal = document.getElementById('selectedStaffWalkInDate')?.value || '';
 
-            if (summaryBox && service === 'Funeral' && startDateObj && endDateObj) {
+            if (summaryBox && service === 'Funeral' && funeralState && funeralState.startObj && funeralState.endObj) {
                 const sumWakeDays = document.getElementById('summaryWakeDays');
                 const sumWakeSpan = document.getElementById('summaryWakeSpan');
                 const sumStipend = document.getElementById('summaryStipend');
 
-                if (sumWakeDays) sumWakeDays.textContent = wakeDays;
-                if (sumWakeSpan) sumWakeSpan.textContent = `${formatLocalDateStr(startDateObj)} to ${formatLocalDateStr(endDateObj)} (${wakeDays} Days)`;
-                if (sumStipend) sumStipend.textContent = (wakeDays * 2000).toLocaleString();
+                if (sumWakeDays) sumWakeDays.textContent = funeralState.spanDays;
+                if (sumWakeSpan) {
+                    sumWakeSpan.textContent = `${funeralState.startStr} to ${funeralState.endStr} (${funeralState.spanDays} Days)`;
+                }
+                if (sumStipend) sumStipend.textContent = (funeralState.spanDays * 2000).toLocaleString();
                 summaryBox.style.display = 'block';
             } else if (summaryBox) {
                 summaryBox.style.display = 'none';
@@ -3701,6 +3709,7 @@
                 let isValidServiceDay = true;
                 let offDayReason = 'Off Day';
                 let isStartDay = (selectedDateVal === dateStr);
+                let isEndDay = false;
                 let isInSpan = false;
                 let isBeyondSpan = false;
 
@@ -3725,18 +3734,26 @@
                         isValidServiceDay = (dayOfWeek >= 2 && dayOfWeek <= 6);
                     }
                     isClickable = isValidServiceDay && !isPast;
-                } else if (service === 'Funeral') {
-                    if (startDateObj && endDateObj) {
-                        isInSpan = (cellDate >= startDateObj && cellDate <= endDateObj) && !isPast;
-                        isBeyondSpan = (cellDate > endDateObj) && !isPast;
-                        // Only dates within the active 7-day span are clickable
+                } else if (service === 'Funeral' && funeralState) {
+                    if (funeralState.startObj && funeralState.maxEndObj) {
+                        const effectiveEnd = funeralState.endObj || funeralState.maxEndObj;
+                        isEndDay = Boolean(funeralState.endObj) && (cellDate.getTime() === funeralState.endObj.getTime()) && !isStartDay;
+                        isInSpan = (cellDate >= funeralState.startObj && cellDate <= effectiveEnd) && !isPast;
+                        isBeyondSpan = (cellDate > effectiveEnd || cellDate > funeralState.maxEndObj) && !isPast;
                         isClickable = isInSpan && !isPast;
-                        statusText = isStartDay ? 'Wake Start' : (isInSpan ? 'Wake Span' : (isPast ? 'Past' : 'Beyond Span'));
+                        statusText = isStartDay
+                            ? 'Start Date'
+                            : (isEndDay
+                                ? 'End Date'
+                                : (isInSpan
+                                    ? (funeralState.endObj ? 'In Span' : 'Pick End')
+                                    : (isPast ? 'Past' : 'Greyed Out')));
                     } else {
-                        isValidServiceDay = isToday;
-                        offDayReason = 'Click Today';
-                        isClickable = isToday && !isPast;
-                        statusText = isPast ? 'Past' : (isToday ? 'Start Today' : offDayReason);
+                        // Before start date is picked: ONLY today is clickable
+                        isValidServiceDay = isToday && !isPast;
+                        offDayReason = isPast ? 'Past' : 'Greyed Out';
+                        isClickable = isValidServiceDay;
+                        statusText = isToday ? 'Today (Start)' : (isPast ? 'Past' : 'Greyed Out');
                     }
                 }
 
@@ -3748,15 +3765,19 @@
                 } else if (service === 'Funeral' && isStartDay) {
                     cellBackground = '#2563eb';
                     statusColor = '#ffffff';
-                    statusText = 'Wake Start';
+                    statusText = 'Start Date';
+                } else if (service === 'Funeral' && isEndDay) {
+                    cellBackground = '#1d4ed8';
+                    statusColor = '#ffffff';
+                    statusText = 'End Date';
                 } else if (service === 'Funeral' && isInSpan) {
                     cellBackground = '#dbeafe';
                     statusColor = '#1e40af';
-                    statusText = 'Wake Span';
+                    statusText = funeralState?.endObj ? 'In Span' : 'Pick End';
                 } else if (service === 'Funeral' && isBeyondSpan) {
                     cellBackground = '#e2e8f0';
                     statusColor = '#94a3b8';
-                    statusText = 'Beyond Span';
+                    statusText = 'Greyed Out';
                     isClickable = false;
                 } else if (!isValidServiceDay) {
                     statusText = offDayReason;
@@ -3773,7 +3794,8 @@
                 cell.className = 'staff-cal-cell';
                 cell.dataset.date = dateStr;
 
-                const borderStyle = isStartDay ? '2px solid #1e40af' : '1px solid #cbd5e1';
+                const isHighlightedEndpoint = (service === 'Funeral' && (isStartDay || isEndDay)) || isStartDay;
+                const borderStyle = isHighlightedEndpoint ? '2px solid #1e3a8a' : '1px solid #cbd5e1';
                 cell.style.setProperty('background', cellBackground, 'important');
                 cell.style.setProperty('background-color', cellBackground, 'important');
                 cell.style.setProperty('border', borderStyle, 'important');
@@ -3787,7 +3809,7 @@
                 cell.style.setProperty('opacity', isBeyondSpan || isPast ? '0.55' : '1', 'important');
                 cell.style.setProperty('cursor', isClickable ? 'pointer' : 'not-allowed', 'important');
 
-                const dayNumColor = isStartDay
+                const dayNumColor = isHighlightedEndpoint
                     ? '#ffffff'
                     : (service === 'Funeral' && isInSpan)
                         ? '#1e40af'
@@ -3816,41 +3838,57 @@
             }
         }
 
-        let funeralSelectedStartDate = '';
         function selectStaffDate(dateStr, service) {
             const grid = document.getElementById('staffCalendarGrid');
             const selectedDateInput = document.getElementById('selectedStaffWalkInDate');
             const clickedDate = parseLocalDateStr(dateStr);
 
-            if (service === 'Funeral') {
-                let currentStartStr = grid ? (grid.dataset.funeralStart || '') : '';
+            if (service === 'Funeral' && clickedDate) {
+                const state = getFuneralRangeState();
+                const isClickedToday = clickedDate.getTime() === state.today.getTime();
 
-                if (!currentStartStr) {
-                    currentStartStr = dateStr;
-                    if (grid) grid.dataset.funeralStart = currentStartStr;
+                // Step 1: Only today can be clicked as Start Date
+                if (funeralSelectionStep === 'start' || !state.startObj) {
+                    if (!isClickedToday) return;
+
+                    if (state.startInput) state.startInput.value = dateStr;
+                    if (selectedDateInput) selectedDateInput.value = dateStr;
+                    if (state.endInput) state.endInput.value = '';
+                    if (grid) grid.dataset.funeralStart = dateStr;
+
+                    funeralSelectionStep = 'end';
+                    renderStaffInteractiveCalendar();
+                    return;
                 }
 
-                const startObj = parseLocalDateStr(currentStartStr);
-                const endObj = startObj
-                    ? new Date(startObj.getFullYear(), startObj.getMonth(), startObj.getDate() + 6)
-                    : null;
+                // Clicking today again resets back to Start Date only
+                if (isClickedToday) {
+                    if (state.startInput) state.startInput.value = '';
+                    if (selectedDateInput) selectedDateInput.value = '';
+                    if (state.endInput) state.endInput.value = '';
+                    if (grid) delete grid.dataset.funeralStart;
 
-                const isWithin7Days = (startObj && endObj && clickedDate)
-                    ? (clickedDate >= startObj && clickedDate <= endObj)
-                    : false;
-
-                console.log('Funeral click:', { dateStr, currentStartStr, isWithin7Days });
-
-                if (!isWithin7Days) return;
-
-                if (selectedDateInput) {
-                    selectedDateInput.value = currentStartStr;
+                    funeralSelectionStep = 'start';
+                    renderStaffInteractiveCalendar();
+                    return;
                 }
-            } else {
-                if (grid) delete grid.dataset.funeralStart;
-                if (selectedDateInput) {
-                    selectedDateInput.value = dateStr;
+
+                // Step 2: Second click picks End Date anywhere inside the 7-day window from today
+                if (clickedDate > state.startObj && clickedDate <= state.maxEndObj) {
+                    if (state.endInput) state.endInput.value = dateStr;
+                    funeralSelectionStep = 'start';
+
+                    const updated = getFuneralRangeState();
+                    syncFuneralInputs(updated);
+                    renderStaffInteractiveCalendar();
+                    updateFuneralTimeSlotOption(updated.startStr, updated.endStr, updated.spanDays);
                 }
+                return;
+            }
+
+            if (grid) delete grid.dataset.funeralStart;
+            if (selectedDateInput) {
+                selectedDateInput.value = dateStr;
             }
 
             renderStaffInteractiveCalendar();
@@ -3864,7 +3902,6 @@
             if (service === 'Group Baptism') slots = ['10:00 AM Session'];
             else if (service === 'Individual Baptism') slots = ['10:00 AM', '02:00 PM'];
             else if (service === 'Wedding') slots = ['10:30 AM', '03:00 PM'];
-            else if (service === 'Funeral') slots = ['08:00 AM - 05:00 PM (Chapel Day-Use Span)'];
 
             slots.forEach((time, idx) => {
                 const option = document.createElement('option');
@@ -3967,7 +4004,11 @@
                 details.deceasedName = `${details.deceasedFirstName} ${details.deceasedMiddleInitial} ${details.deceasedLastName}`.trim();
                 details.age = formElement.querySelector('[name="deceasedAge"]')?.value || '';
                 details.dateOfDeath = formElement.querySelector('[name="dateOfDeath"]')?.value || '';
-                details.wakeDays = parseInt(formElement.querySelector('#walkInWakeDays')?.value || 3);
+
+                const rangeState = typeof getFuneralRangeState === 'function' ? getFuneralRangeState() : null;
+                details.wakeStartDate = rangeState?.startStr || date;
+                details.intermentDate = rangeState?.endStr || date;
+                details.wakeDays = rangeState?.spanDays || 1;
             }
 
             const prefix = service.slice(0, 3).toUpperCase();
@@ -4242,11 +4283,6 @@
         }
 
         function showAdminStandardDashboard() {
-            closeSeminarAttendanceModal();
-            checkAdminSession();
-        }
-
-        function showAdminStandardDashboard() {
             stopMobileQrScanner(); // Stop camera when leaving the view
             checkAdminSession();
 
@@ -4393,44 +4429,26 @@
             event.preventDefault();
             const appId = document.getElementById('certUploadAppId').value;
             const fileInput = document.getElementById('certFileInput');
-            const numericId = isNaN(appId) ? appId : Number(appId);
+            const currentAdmin = JSON.parse(localStorage.getItem('currentAdminUser') || 'null');
 
             if (!fileInput.files || fileInput.files.length === 0) {
                 showAlert('Please select a certificate file to upload.');
                 return;
             }
 
-            const file = fileInput.files[0];
-            const reader = new FileReader();
+            try {
+                await uploadCertificateAndArchive(appId, fileInput.files[0], {
+                    moveToArchive: true,
+                    changedBy: currentAdmin?.fullName || 'Parish Staff'
+                });
 
-            reader.onload = async function (e) {
-                const base64Data = e.target.result;
-                const certObj = {
-                    name: file.name,
-                    size: file.size,
-                    type: file.type,
-                    data: base64Data,
-                    uploadedAt: new Date().toISOString()
-                };
-
-                try {
-                    await db.applications.update(numericId, {
-                        certificateUploaded: true,
-                        digitalCertificate: certObj,
-                        status: 'Completed',
-                        archived: true // Automatically mark as completed/archived once the official cert is uploaded
-                    });
-
-                    closeModal('certificateUploadModal');
-                    showAlert('Official certificate uploaded successfully! Application marked as Completed.', 'Success');
-                    fetchApplications();
-                } catch (err) {
-                    console.error('Error saving certificate:', err);
-                    showAlert('Failed to save certificate to database.');
-                }
-            };
-
-            reader.readAsDataURL(file);
+                closeModal('certificateUploadModal');
+                showAlert('Certificate uploaded and application moved to the Archives database.', 'Archived');
+                await fetchApplications();
+            } catch (err) {
+                console.error('Certificate upload/archive error:', err);
+                showAlert(err.message || 'Failed to upload certificate.');
+            }
         }
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -4476,19 +4494,21 @@
                 };
 
                 for (const table of db.tables) {
-                    const records = await table.toArray();
-                    backupData.tables[table.name] = records;
+                    backupData.tables[table.name] = await table.toArray();
                 }
 
-                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupData, null, 2));
+                const blob = new Blob([JSON.stringify(backupData)], { type: 'application/json' });
+                const blobUrl = URL.createObjectURL(blob);
                 const downloadAnchor = document.createElement('a');
-                downloadAnchor.setAttribute("href", dataStr);
-
                 const dateStr = new Date().toISOString().split('T')[0];
-                downloadAnchor.setAttribute("download", `parish_system_backup_${dateStr}.json`);
+
+                downloadAnchor.href = blobUrl;
+                downloadAnchor.download = `parish_system_backup_${dateStr}.json`;
                 document.body.appendChild(downloadAnchor);
                 downloadAnchor.click();
                 downloadAnchor.remove();
+
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
 
                 localStorage.setItem('admin_last_backup_date', dateStr);
                 checkDailyBackupStatus();
@@ -4496,7 +4516,7 @@
                 alert('Database backup exported successfully!');
                 closeModal('databaseBackupModal');
             } catch (err) {
-                console.error("Backup export failed:", err);
+                console.error('Backup export failed:', err);
                 alert('Failed to export database backup.');
             }
         }
@@ -4531,6 +4551,157 @@
                 }
             };
             reader.readAsText(file);
+        }
+
+        async function toggleArchive(id) {
+            const record = rawApplicationsData.find(a => String(a.id) === String(id));
+            if (!record) return;
+
+            const currentAdmin = JSON.parse(localStorage.getItem('currentAdminUser') || 'null');
+            const changedBy = currentAdmin?.fullName || 'Parish Staff';
+
+            if (!record.archived) {
+                if ((record.status || '').trim().toLowerCase() !== 'completed') {
+                    showAlert('Action Denied: Application can only be marked as done once its status is Completed.');
+                    return;
+                }
+
+                if (typeof moveApplicationToArchive === 'function') {
+                    await moveApplicationToArchive(record.id, {
+                        changedBy,
+                        requireCertificate: false
+                    });
+                } else {
+                    const key = typeof record.id === 'number' ? record.id : (isNaN(Number(id)) ? id : Number(id));
+                    const liveApp = (await db.applications.get(key)) || record;
+                    const nowIso = new Date().toISOString();
+                    const archiveRecord = {
+                        ...liveApp,
+                        originalAppId: liveApp.id,
+                        status: 'Completed',
+                        archived: true,
+                        details: liveApp.details || {},
+                        documents: liveApp.documents || [],
+                        certificateUploaded: Boolean(liveApp.certificateUploaded || liveApp.digitalCertificate),
+                        digitalCertificate: liveApp.digitalCertificate || null,
+                        completedAt: liveApp.completedAt || nowIso,
+                        archivedAt: nowIso
+                    };
+                    delete archiveRecord.id;
+
+                    await db.transaction('rw', db.applications, db.archivedApplications, async () => {
+                        await db.archivedApplications.add(archiveRecord);
+                        await db.applications.delete(key);
+                    });
+                }
+
+                await fetchApplications();
+                return;
+            }
+
+            // Restore from db.archivedApplications back to db.applications
+            const archiveKey = typeof record.id === 'number' ? record.id : (isNaN(Number(id)) ? id : Number(id));
+            const archivedItem = (await db.archivedApplications.get(archiveKey)) || record;
+            const restoredRecord = {
+                ...archivedItem,
+                archived: false,
+                details: archivedItem.details || {},
+                documents: archivedItem.documents || [],
+                certificateUploaded: Boolean(archivedItem.certificateUploaded || archivedItem.digitalCertificate),
+                digitalCertificate: archivedItem.digitalCertificate || null
+            };
+            delete restoredRecord.id;
+            delete restoredRecord.originalAppId;
+            delete restoredRecord.archivedAt;
+
+            await db.transaction('rw', db.applications, db.archivedApplications, async () => {
+                await db.applications.add(restoredRecord);
+                if (await db.archivedApplications.get(archiveKey)) {
+                    await db.archivedApplications.delete(archiveKey);
+                }
+            });
+
+            await fetchApplications();
+        }
+
+        async function markPaymentVerified(appId) {
+            const numericId = isNaN(appId) ? appId : Number(appId);
+            const app = await db.applications.get(numericId);
+            if (!app) return;
+
+            if (!app.paymentProof) {
+                showAlert('No payment proof has been uploaded by the parishioner yet.', 'Payment Proof Missing');
+                return;
+            }
+
+            const currentUser = JSON.parse(localStorage.getItem('currentAdminUser')) || { fullName: 'Secretariat' };
+            const historyEntry = {
+                oldStatus: app.status || 'Pending',
+                newStatus: app.status || 'Pending',
+                adminNote: 'Payment proof verified and marked as paid.',
+                changedAt: new Date().toISOString(),
+                changedBy: currentUser.fullName
+            };
+
+            await db.applications.update(numericId, {
+                paymentConfirmed: true,
+                paymentReuploadRequested: false,
+                paymentRejectionReason: '',
+                statusHistory: app.statusHistory ? [...app.statusHistory, historyEntry] : [historyEntry]
+            });
+
+            if (app.userId && app.userId !== 'STAFF-WALKIN-USER') {
+                await dispatchSystemNotification({
+                    targetUserId: Number(app.userId) || app.userId,
+                    referenceId: app.referenceId,
+                    title: `Payment Verified (${app.sacramentType})`,
+                    message: `Your payment receipt for ${app.referenceId} has been verified.`,
+                    category: 'parishioner'
+                });
+            }
+
+            await fetchApplications();
+            await openAdminUpdateModal(appId);
+            showAlert('Payment proof marked as verified!', 'Payment Verified');
+        }
+
+        async function requestNewPaymentProof(appId) {
+            const numericId = isNaN(appId) ? appId : Number(appId);
+            const app = await db.applications.get(numericId);
+            if (!app) return;
+
+            const reasonInput = document.getElementById('adminNotesInput')?.value.trim();
+            const reason = reasonInput || 'Uploaded proof of payment could not be verified or appears invalid. Please reupload a clear receipt.';
+
+            const currentUser = JSON.parse(localStorage.getItem('currentAdminUser')) || { fullName: 'Secretariat' };
+            const historyEntry = {
+                oldStatus: app.status || 'Pending',
+                newStatus: app.status || 'Pending',
+                adminNote: `Requested new payment proof: ${reason}`,
+                changedAt: new Date().toISOString(),
+                changedBy: currentUser.fullName
+            };
+
+            await db.applications.update(numericId, {
+                paymentConfirmed: false,
+                paymentReuploadRequested: true,
+                paymentRejectionReason: reason,
+                statusHistory: app.statusHistory ? [...app.statusHistory, historyEntry] : [historyEntry]
+            });
+
+            if (app.userId && app.userId !== 'STAFF-WALKIN-USER') {
+                await dispatchSystemNotification({
+                    targetUserId: Number(app.userId) || app.userId,
+                    referenceId: app.referenceId,
+                    title: `Reupload Payment Proof (${app.sacramentType})`,
+                    message: `Please reupload your proof of payment for ${app.referenceId}. Reason: ${reason}`,
+                    category: 'parishioner'
+                });
+            }
+
+            await fetchApplications();
+            await openAdminUpdateModal(appId);
+            showAlert('Reupload request sent! The parishioner can now submit a new proof of payment.', 'New Payment Proof Requested');
         }
     </script>
 </body>

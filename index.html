@@ -8,6 +8,9 @@
     <title>Santuario Del Sto. Cristo Parish - Online Sacramental Service</title>
     <link rel="stylesheet" href="style.css">
     <script src="dexie.js"></script>
+    <script src="db.js"></script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#800020">
     <meta name="mobile-web-app-capable" content="yes">
@@ -36,32 +39,10 @@
             display: flex !important;
         }
 
-        .modal-box {
-            background: #ffffff !important;
-            border-radius: 8px !important;
-            padding: 28px !important;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25) !important;
-            max-height: 88vh !important;
-            overflow-y: auto !important;
-            text-align: left !important;
-            position: relative !important;
-            margin: auto !important;
-            width: 92% !important;
-            max-width: 1050px !important;
-            /* Increased width so it's not too thin */
-            box-sizing: border-box !important;
-        }
-
         #customAlertModal .modal-box,
         #confirmationModal .modal-box,
         #authModal .modal-box {
             max-width: 480px !important;
-        }
-
-        .modal-overlay.active,
-        .modal-overlay[style*="display: flex"],
-        .modal-overlay[style*="display: block"] {
-            display: flex !important;
         }
 
         .modal-box {
@@ -229,6 +210,63 @@
                 transform: scale(0.9);
             }
         }
+
+        /* --- Loading Screen Overlays --- */
+        .app-loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(2px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            z-index: 1000000;
+            font-family: inherit;
+        }
+
+        .app-loading-overlay.active {
+            display: flex;
+        }
+
+        .dashboard-loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.92);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border-radius: 8px;
+            z-index: 50;
+        }
+
+        .dashboard-loading-overlay.active {
+            display: flex;
+        }
+
+        .app-spinner {
+            width: 38px;
+            height: 38px;
+            border: 4px solid #e2e8f0;
+            border-top-color: #4a0e17;
+            border-radius: 50%;
+            animation: appSpin 0.8s linear infinite;
+        }
+
+        .app-loading-text {
+            font-size: 13px;
+            font-weight: 600;
+            color: #4a0e17;
+        }
+
+        @keyframes appSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
     </style>
 
     <style>
@@ -252,10 +290,133 @@
         a .ui-icon {
             margin-right: .28em
         }
+
+        /* Modern Parish Datepicker Theme (Matches #8B1E1E Crimson & Gold UI) */
+        .flatpickr-calendar {
+            font-family: inherit;
+            border: 1px solid #e5d6d6;
+            border-radius: 14px;
+            box-shadow: 0 12px 30px rgba(74, 14, 14, 0.16);
+            background: #ffffff;
+            overflow: hidden;
+            padding-bottom: 6px;
+        }
+
+        /* Header Bar (Month & Year) */
+        .flatpickr-months {
+            background: #8b1e1e;
+            padding: 8px 4px;
+            align-items: center;
+        }
+
+        .flatpickr-months .flatpickr-month {
+            color: #ffffff;
+            fill: #ffffff;
+            height: 34px;
+        }
+
+        .flatpickr-current-month {
+            font-size: 15px;
+            font-weight: 600;
+            color: #ffffff;
+            padding-top: 4px;
+        }
+
+        .flatpickr-current-month .flatpickr-monthDropdown-months {
+            background: #8b1e1e;
+            color: #ffffff;
+            font-weight: 600;
+            border-radius: 6px;
+        }
+
+        .flatpickr-current-month input.cur-year {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* Prev / Next Month Arrows */
+        .flatpickr-months .flatpickr-prev-month,
+        .flatpickr-months .flatpickr-next-month {
+            color: #ffffff;
+            fill: #ffffff;
+            top: 8px;
+        }
+
+        .flatpickr-months .flatpickr-prev-month:hover svg,
+        .flatpickr-months .flatpickr-next-month:hover svg {
+            fill: #f3c65f;
+            /* Warm Parish Gold hover */
+        }
+
+        /* Weekday Row (S M T W T F S) */
+        .flatpickr-weekdays {
+            background: #fdf8f6;
+            border-bottom: 1px solid #f0e4e4;
+            height: 32px;
+        }
+
+        span.flatpickr-weekday {
+            color: #8b1e1e;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        /* Day Cells */
+        .flatpickr-day {
+            border-radius: 8px;
+            color: #2c2c2c;
+            font-weight: 500;
+            transition: all 0.15s ease;
+        }
+
+        .flatpickr-day:hover {
+            background: #faeaea;
+            border-color: #faeaea;
+            color: #8b1e1e;
+        }
+
+        /* Today's Date Outline (Gold Accent) */
+        .flatpickr-day.today {
+            border-color: #d4a017;
+            color: #8b1e1e;
+            font-weight: 700;
+        }
+
+        .flatpickr-day.today:hover {
+            background: #d4a017;
+            border-color: #d4a017;
+            color: #ffffff;
+        }
+
+        /* Selected Date (Replaces OS Blue with Parish Crimson) */
+        .flatpickr-day.selected,
+        .flatpickr-day.selected:hover,
+        .flatpickr-day.selected:focus {
+            background: #8b1e1e;
+            border-color: #8b1e1e;
+            color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 3px 8px rgba(139, 30, 30, 0.35);
+        }
+
+        /* Mobile-friendly input styling */
+        input.flatpickr-input {
+            background-color: #ffffff;
+            cursor: pointer;
+        }
     </style>
 </head>
 
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
 <body>
+
+    <!-- FULL-PAGE REFRESH / INITIAL LOAD OVERLAY -->
+    <div id="pageLoadingOverlay" class="app-loading-overlay active" aria-live="polite" aria-busy="true">
+        <div class="app-spinner"></div>
+        <div id="pageLoadingText" class="app-loading-text">Loading parish portal...</div>
+    </div>
+
     <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true" focusable="false">
         <defs>
             <symbol id="icon-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -421,21 +582,6 @@
         </nav>
     </aside>
 
-    <!-- ==================== MODERN HEADER ==================== -->
-
-    <!-- Mobile Navigation Drawer -->
-    <div id="mobileDrawerOverlay" class="drawer-overlay mobile-only" onclick="toggleMobileMenu()"></div>
-    <aside id="mobileDrawer" class="mobile-drawer mobile-only">
-        <div class="drawer-header">
-            <h3>Parish Menu</h3>
-            <button class="close-drawer-btn" onclick="toggleMobileMenu()">&times;</button>
-        </div>
-        <nav class="drawer-links nav-links">
-            <a href="#services" onclick="toggleMobileMenu()">Services</a>
-            <a href="#" onclick="toggleMobileMenu(); openModal('authModal', event)">My Account</a>
-        </nav>
-    </aside>
-
     <!-- ==================== COMPACT HERO BANNER ==================== -->
     <section class="hero">
         <div class="hero-content">
@@ -469,7 +615,7 @@
             <div class="card-content">
                 <h3>Resurrection Chapel</h3>
                 <p>Coordinate wake schedules, chapel amenities, and prayer vigils seamlessly.</p>
-                <a href="#" onclick="openModal('funeralModal', event)" class="card-action">Apply Now →</a>
+                <a href="#" onclick="openModal('funeralModal', event)" class="card-action">Check Date →</a>
             </div>
         </article>
     </main>
@@ -765,8 +911,8 @@
                             <h3 class="wizard-section-title">Baptism Schedule &amp; Type</h3>
                             <div class="wizard-field">
                                 <label for="baptismTypeSelect">Select Baptism Type </label>
-                                <select id="baptismTypeSelect" class="wizard-select" onchange="onBaptismTypeChanged()"
-                                    required>
+                                <select id="baptismTypeSelect" name="baptismType" class="wizard-select"
+                                    onchange="onBaptismTypeChanged()" required>
                                     <option value="">-- Choose Baptism Type --</option>
                                     <option value="group">Group Baptism (₱500 | Sat &amp; Sun @ 10:00 AM)</option>
                                     <option value="individual">Individual Baptism (₱1,500 | Tue to Fri by appointment)
@@ -890,10 +1036,15 @@
                             <div class="privacy-consent-box">
                                 <label>
                                     <input type="checkbox" id="privacyConsentCheck" required>
-                                    <span><strong>Data Privacy Consent:</strong> I hereby authorize Santuario Del Sto.
+                                    <span onclick="event.stopPropagation();">
+                                        <strong>Data Privacy Consent:</strong> I hereby authorize Santuario Del Sto.
                                         Cristo Parish to collect, process, and store my personal and sacramental data
-                                        provided in this form in compliance with the <strong>Philippine Data Privacy Act
-                                            (RA 10173)</strong>.</span>
+                                        provided in this form in compliance with the
+                                        <a href="#" onclick="openModal('ra10173Modal', event);"
+                                            style="background-color: #fef08a; color: #0f172a; font-weight: bold; padding: 1px 6px; border-radius: 4px; text-decoration: none; border-bottom: 2px solid #eab308;">
+                                            Philippine Data Privacy Act (RA 10173)
+                                        </a>.
+                                    </span>
                                 </label>
                                 <div class="field-error-msg" id="bapPrivacyError" style="margin-left: 28px;">You must
                                     agree to the Data Privacy Act before submitting.</div>
@@ -1515,11 +1666,15 @@
                             <!-- Data Privacy Consent -->
                             <div class="privacy-consent-box">
                                 <label>
-                                    <input type="checkbox" id="weddingPrivacyConsentCheck" required>
-                                    <span><strong>Data Privacy Consent:</strong> I hereby authorize Santuario Del Sto.
+                                    <span onclick="event.stopPropagation();">
+                                        <strong>Data Privacy Consent:</strong> I hereby authorize Santuario Del Sto.
                                         Cristo Parish to collect, process, and store my personal and sacramental data
-                                        provided in this form in compliance with the <strong>Philippine Data Privacy Act
-                                            (RA 10173)</strong>.</span>
+                                        provided in this form in compliance with the
+                                        <a href="#" onclick="openModal('ra10173Modal', event);"
+                                            style="background-color: #fef08a; color: #0f172a; font-weight: bold; padding: 1px 6px; border-radius: 4px; text-decoration: none; border-bottom: 2px solid #eab308;">
+                                            Philippine Data Privacy Act (RA 10173)
+                                        </a>.
+                                    </span>
                                 </label>
                                 <div class="field-error-msg" id="weddingPrivacyError" style="margin-left: 28px;">You
                                     must agree to the Data Privacy Act before submitting.</div>
@@ -1879,6 +2034,13 @@
     <!-- ========================================== -->
     <div id="dashboardModal" class="modal-overlay"
         style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 1050; align-items: center; justify-content: center;">
+
+        <!-- DASHBOARD LOADING OVERLAY -->
+        <div id="dashboardLoadingOverlay" class="dashboard-loading-overlay" aria-live="polite" aria-busy="true">
+            <div class="app-spinner"></div>
+            <div class="app-loading-text">Loading your applications...</div>
+        </div>
+
         <div class="modal-box modal-large"
             style="background: #ffffff; width: 90%; max-width: 800px; border-radius: 8px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto; text-align: left; position: relative;">
 
@@ -2222,6 +2384,85 @@
         </div>
     </div>
 
+    <!-- PHILIPPINE DATA PRIVACY ACT (RA 10173) MODAL -->
+    <div id="ra10173Modal" class="modal-overlay" style="z-index: 100000;"
+        onclick="if(event.target === this) closeModal('ra10173Modal');">
+        <div class="modal-box" style="max-width: 580px;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #4a0e17; padding-bottom: 10px; margin-bottom: 16px;">
+                <h3 style="color: #4a0e17; margin: 0; font-size: 1.2rem;">Data Privacy Notice — RA 10173 (Data Privacy
+                    Act of 2012)</h3>
+                <button type="button" onclick="closeModal('ra10173Modal')"
+                    style="cursor: pointer; font-size: 1.5rem; color: #333; background: none; border: none; line-height: 1;">&times;</button>
+            </div>
+
+            <div style="font-size: 13.5px; line-height: 1.6; color: #334155;">
+                <p style="margin-top: 0;">
+                    <strong>Santuario Del Sto. Cristo Parish</strong> processes personal and sensitive personal
+                    information in accordance with <strong>Republic Act No. 10173</strong>, also known as the
+                    <strong>Data Privacy Act of 2012</strong> of the Philippines, and its Implementing Rules and
+                    Regulations.
+                </p>
+                <p>
+                    <strong>Personal Data Collected:</strong> Names, contact details, email addresses, civil/sacramental
+                    details, schedule preferences, and uploaded supporting documents submitted for parish appointment
+                    requests.
+                </p>
+                <p>
+                    <strong>Purpose of Processing:</strong> Information is collected solely to process sacramental or
+                    chapel requests, verify requirements and schedules, coordinate parish services, and maintain
+                    official parish records.
+                </p>
+                <p>
+                    <strong>Confidentiality &amp; Safeguards:</strong> Access is restricted to authorized parish
+                    personnel, and reasonable organizational, physical, and technical safeguards are applied to protect
+                    your records from unauthorized access or disclosure.
+                </p>
+                <p style="margin-bottom: 0;">
+                    <strong>Rights of the Data Subject:</strong> Under RA 10173, you have the right to be informed,
+                    access your personal data, request correction of inaccuracies, object or withhold consent where
+                    applicable, and lodge a complaint with the National Privacy Commission (NPC) by coordinating with
+                    the Parish Office.
+                </p>
+            </div>
+
+            <div
+                style="display: flex; justify-content: flex-end; margin-top: 20px; padding-top: 12px; border-top: 1px solid #e2e8f0;">
+                <button type="button" onclick="closeModal('ra10173Modal')"
+                    style="background: #4a0e17; color: #ffffff; border: none; padding: 9px 18px; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 13px;">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="scheduleConflictModal" class="modal-overlay" style="display: none; z-index: 10040;">
+        <div class="modal-box" style="max-width: 480px; text-align: left; border-top: 5px solid #d97706;">
+            <h3 style="margin-top: 0; color: #7c2d12; display: flex; align-items: center; gap: 8px;">
+                ⚠️ Schedule Conflict Detected
+            </h3>
+            <p id="conflictModalMessage"
+                style="color: #374151; font-size: 14px; line-height: 1.5; margin-bottom: 12px;">
+                Your scheduled ceremony conflicts with another parish event or unavailable slot. Would you like to
+                request a new schedule now or handle it later?
+            </p>
+            <div id="conflictModalDetails"
+                style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 10px 12px; font-size: 13px; color: #78350f; margin-bottom: 18px;">
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" onclick="dismissScheduleConflictModal()"
+                    style="padding: 9px 16px; border: 1px solid #d1d5db; background: #f9fafb; color: #374151; border-radius: 6px; cursor: pointer; font-weight: 600;">
+                    Later
+                </button>
+                <button type="button" id="conflictReschedNowBtn"
+                    style="padding: 9px 18px; border: none; background: #4a0e17; color: #ffffff; border-radius: 6px; cursor: pointer; font-weight: 600;">
+                    Reschedule Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+
     <script>
         // Global State & Calendar Variables
         let currentCalDate = new Date();
@@ -2241,6 +2482,32 @@
 
         let lastKnownNotifId = 0;
 
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Apply to all standard date inputs across your modals/forms
+            flatpickr('input[type="date"]', {
+                altInput: true,          // Shows a friendly readable date to the user (e.g., "Nov 28, 2026")
+                altFormat: 'M j, Y',     // User-facing format
+                dateFormat: 'Y-m-d',     // Actual value kept in the input for Dexie/JS
+                disableMobile: true,     // Forces the custom parish theme even on Android/iOS instead of native wheels
+                allowInput: false,
+                onChange: function (selectedDates, dateStr, instance) {
+                    // Optional: Automatically update an adjacent Age input if this is a birthdate field
+                    if (instance.element.id.toLowerCase().includes('birth') && selectedDates[0]) {
+                        const today = new Date();
+                        const dob = selectedDates[0];
+                        let age = today.getFullYear() - dob.getFullYear();
+                        const m = today.getMonth() - dob.getMonth();
+                        if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+                            age--;
+                        }
+                        const ageInput = document.getElementById('age') || instance.element.closest('.form-row, .grid, div')?.parentElement?.querySelector('input[id*="age" i]');
+                        if (ageInput && age >= 0) {
+                            ageInput.value = age;
+                        }
+                    }
+                }
+            });
+        });
         async function pollParishionerNotifications(currentUserId) {
             if (!currentUserId) return;
             const unread = await db.notifications
@@ -2254,12 +2521,33 @@
             });
         }
 
-        // Run every 5 seconds when parishioner is logged in
-        setInterval(() => {
-            const user = JSON.parse(localStorage.getItem('currentUser'));
-            if (user) pollParishionerNotifications(user.id);
-        }, 5000);
+        let notifPollTimer = null;
 
+        function runNotificationCheck() {
+            const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+            if (user && typeof pollParishionerNotifications === 'function') {
+                pollParishionerNotifications(user.id);
+            }
+        }
+
+        function startNotificationPolling() {
+            if (notifPollTimer || document.hidden) return;
+
+            notifPollTimer = setInterval(() => {
+                if (document.hidden) {
+                    stopNotificationPolling();
+                    return;
+                }
+                runNotificationCheck();
+            }, 10000); // 10s while actively viewing the tab
+        }
+
+        function stopNotificationPolling() {
+            if (notifPollTimer) {
+                clearInterval(notifPollTimer);
+                notifPollTimer = null;
+            }
+        }
         // Open modal and initialize calendar to the parishioner's current target date
         async function openRescheduleRequestModal(appId) {
             const numericId = isNaN(appId) ? appId : Number(appId);
@@ -2306,16 +2594,22 @@
             if (typeof renderFuneralCalendar === 'function') renderFuneralCalendar();
         });
 
-        document.addEventListener('DOMContentLoaded', async () => {
-            // 1. Synchronize header UI based on current session immediately on load
-            if (typeof updateHeaderUI === 'function') {
-                await updateHeaderUI();
+        document.addEventListener("DOMContentLoaded", async () => {
+
+            const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+            if (currentUser && typeof clearDismissedConflictKeys === "function") {
+                clearDismissedConflictKeys();
             }
 
-            // 2. Initialize godparent rows if on baptism modal
-            if (typeof addGodparentRow === 'function' && document.getElementById('godparentList')) {
-                addGodparentRow();
+            if (typeof updateHeaderUI === "function") {
+                await updateHeaderUI();
             }
+            if (typeof checkParishionerScheduleConflicts === "function") {
+                await checkParishionerScheduleConflicts();
+            }
+
+            // Start visibility-aware notification polling once on initial load
+            startNotificationPolling();
         });
 
         // =========================================================
@@ -2623,33 +2917,47 @@
         function validateBaptismStep(step) {
             let valid = true;
 
-            // --- Step 1 & 2 validation remains as you have it ---
             if (step === 1) {
-                // Example Step 1 checks...
+                const pane = document.querySelector('#baptismWizardForm .wizard-step-pane[data-step="1"]');
+                if (pane && typeof validateStandardInputs === 'function') {
+                    valid = validateStandardInputs(pane);
+                }
             } else if (step === 2) {
-                // Example Step 2 checks...
-            }
-            // --- Step 3: Documents (Now Optional) ---
-            else if (step === 3) {
-                // Files are intentionally optional. Missing files will result in 'To Follow-Up' status.
-                // We ONLY validate the Data Privacy Consent checkbox here:
+                const typeSelect = document.getElementById('baptismTypeSelect');
+                const dateInput = document.getElementById('bapSelectedDateInput');
+                const timeInput = document.getElementById('bapSelectedTimeInput');
+                const schedError = document.getElementById('bapScheduleError');
+
+                const missingType = !typeSelect || !typeSelect.value.trim();
+                const missingDate = !dateInput || !dateInput.value.trim();
+                const missingTime = !timeInput || !timeInput.value.trim();
+
+                if (typeSelect) {
+                    const typeErr = typeSelect.parentElement?.querySelector('.field-error-msg');
+                    setFieldError(typeSelect, typeErr, missingType);
+                }
+
+                if (missingDate || missingTime) {
+                    if (schedError) schedError.classList.add('visible');
+                    valid = false;
+                } else if (schedError) {
+                    schedError.classList.remove('visible');
+                }
+            } else if (step === 3) {
                 const privacyCheck = document.getElementById('privacyConsentCheck');
                 const privacyError = document.getElementById('bapPrivacyError');
 
                 if (privacyCheck && !privacyCheck.checked) {
                     if (privacyError) privacyError.classList.add('visible');
                     valid = false;
-                } else {
-                    if (privacyError) privacyError.classList.remove('visible');
+                } else if (privacyError) {
+                    privacyError.classList.remove('visible');
                 }
 
-                // Ensure any old file error elements are hidden so they don't block submission
-                const bapBirthError = document.getElementById('bapBirthCertError');
-                const bapMotherError = document.getElementById('bapMotherError');
-                const bapFatherError = document.getElementById('bapFatherError');
-                if (bapBirthError) bapBirthError.classList.remove('visible');
-                if (bapMotherError) bapMotherError.classList.remove('visible');
-                if (bapFatherError) bapFatherError.classList.remove('visible');
+                ['bapBirthCertError', 'bapMotherError', 'bapFatherError'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.classList.remove('visible');
+                });
             }
 
             return valid;
@@ -2666,38 +2974,60 @@
                 reader.readAsDataURL(file);
             });
         }
-
         // =========================================================
-        // UNIFIED BAPTISM SUBMISSION (Allows missing docs -> "To Follow-Up")
+        // UNIFIED BAPTISM SUBMISSION (WITH createdAt & FCFS CHECK)
         // =========================================================
         async function submitBaptismApplication() {
-            // In submitBaptismApplication() inside index_2.html
-            const baptismType = (document.getElementById('baptismTypeSelect')?.value || wizardState.baptism.data.baptismTypeSelect || 'group').toLowerCase();
-            let prefix = baptismType.includes('individual') ? 'IND' : 'GRP';
+            const rawType = (
+                document.getElementById('baptismTypeSelect')?.value ||
+                wizardState?.baptism?.data?.baptismType ||
+                wizardState?.baptism?.data?.scheduleType ||
+                wizardState?.baptism?.data?.baptismTypeSelect ||
+                'group'
+            ).toString().toLowerCase().trim();
+
+            const isIndividual = rawType.includes('individual');
+            const baptismLabel = isIndividual ? 'Individual Baptism' : 'Group Baptism';
+            const prefix = isIndividual ? 'IND' : 'GRP';
             const randomNum = Math.floor(100000 + Math.random() * 900000);
             const referenceId = `${prefix}-${new Date().getFullYear()}-${randomNum}`;
-
+            const createdTimestamp = new Date().toISOString();
 
             try {
                 const uploadedDocs = [];
-                let hasAllDocs = true;
+                const missingDocs = [];
 
                 const birthFile = document.getElementById('bapBirthCertFiles')?.files[0];
                 if (birthFile) uploadedDocs.push({ label: "Child's Birth Certificate", ...(await fileToBase64(birthFile)) });
-                else hasAllDocs = false;
+                else missingDocs.push("Child's Birth Certificate");
 
                 const motherFile = document.getElementById('bapMotherFiles')?.files[0];
                 if (motherFile) uploadedDocs.push({ label: "Mother's Baptismal Certificate", ...(await fileToBase64(motherFile)) });
-                else hasAllDocs = false;
+                else missingDocs.push("Mother's Baptismal Certificate");
 
                 const fatherFile = document.getElementById('bapFatherFiles')?.files[0];
                 if (fatherFile) uploadedDocs.push({ label: "Father's Baptismal Certificate", ...(await fileToBase64(fatherFile)) });
-                else hasAllDocs = false;
+                else missingDocs.push("Father's Baptismal Certificate");
 
-                // UPDATED EXACT STATUS STRING HERE:
-                const applicationStatus = hasAllDocs ? 'Pending' : 'To Follow-Up & Upload Lacking Documents';
+                const preferredDate = wizardState.baptism.data.preferredDate;
+                const confirmedTime = wizardState.baptism.data.confirmedTime;
 
-                // Safe fallback user resolution
+                // Check First-Come, First-Served conflict using createdAt
+                const conflictCheck = await evaluateSlotConflictFCFS({
+                    sacramentType: baptismLabel,
+                    preferredDate,
+                    confirmedTime,
+                    currentCreatedAt: createdTimestamp
+                });
+
+                let applicationStatus = missingDocs.length === 0 ? 'Pending' : 'To Follow-Up & Upload Lacking Documents';
+                let adminNotes = '';
+
+                if (conflictCheck.hasConflict) {
+                    applicationStatus = 'On Hold - Schedule Conflict';
+                    adminNotes = `Placed on hold due to double-booking conflict on ${preferredDate} (Queue #${conflictCheck.position}, First-Come First-Served). Parishioner prompted to reschedule.`;
+                }
+
                 let activeUser = (typeof currentUser !== 'undefined') ? currentUser : null;
                 if (!activeUser) {
                     try {
@@ -2708,27 +3038,33 @@
                 }
 
                 const userId = activeUser.id || activeUser.userId || `user-${Date.now()}`;
-                const applicantEmail = wizardState.baptism.data.applicantEmail || activeUser.email || activeUser.applicantEmail || '';
-                const applicantName = `${wizardState.baptism.data.applicantFirstName || ''} ${wizardState.baptism.data.applicantLastName || ''}`.trim() || activeUser.name || activeUser.fullName || activeUser.applicantName || 'Parishioner';
+                const applicantEmail = wizardState.baptism.data.applicantEmail || activeUser.email || '';
+                const applicantName = `${wizardState.baptism.data.applicantFirstName || ''} ${wizardState.baptism.data.applicantLastName || ''}`.trim() || activeUser.fullName || 'Parishioner';
 
-                // In submitBaptismApplication() / submitWeddingApplication()
                 const applicationRecord = {
-                    id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${randomNum}`,
                     referenceId: referenceId,
                     userId: userId,
                     applicantName: applicantName,
                     applicantEmail: applicantEmail,
-                    sacramentType: 'baptism', // or 'wedding'
+                    sacramentType: baptismLabel,
                     status: applicationStatus,
-                    preferredDate: wizardState.baptism.data.preferredDate,
-                    confirmedTime: wizardState.baptism.data.confirmedTime,
-                    details: { ...wizardState.baptism.data },
+                    preferredDate: preferredDate,
+                    confirmedTime: confirmedTime,
+                    details: {
+                        ...wizardState.baptism.data,
+                        baptismType: isIndividual ? 'individual' : 'group'
+                    },
                     documents: uploadedDocs,
-                    submittedAt: new Date().toISOString()
+                    missingDocuments: missingDocs,
+                    adminNotes: adminNotes,
+                    createdAt: createdTimestamp,
+                    submittedAt: createdTimestamp
                 };
 
+                let savedId = null;
                 if (typeof db !== 'undefined' && db.applications) {
-                    await db.applications.add(applicationRecord);
+                    savedId = await db.applications.add(applicationRecord);
+                    applicationRecord.id = savedId;
                 }
 
                 if (typeof renderUserDashboard === 'function') {
@@ -2740,8 +3076,12 @@
                 wizardState.baptism.currentStep = 1;
                 closeWizardModal('baptismModal');
 
-                document.getElementById('displayRefId').textContent = referenceId;
-                openModal('confirmationModal');
+                if (conflictCheck.hasConflict) {
+                    showDoubleBookingConflictModal(applicationRecord);
+                } else {
+                    document.getElementById('displayRefId').textContent = referenceId;
+                    openModal('confirmationModal');
+                }
             } catch (error) {
                 console.error('Baptism submission error:', error);
                 showAlert('There was an error saving your baptism application. Please try again.');
@@ -2749,18 +3089,18 @@
         }
 
         // =========================================================
-        // UNIFIED WEDDING SUBMISSION (Allows missing docs -> "To Follow-Up")
+        // UNIFIED WEDDING SUBMISSION (WITH createdAt & FCFS CHECK)
         // =========================================================
         async function submitWeddingApplication() {
             const currentUser = JSON.parse(localStorage.getItem('currentUser')) || { id: 'guest', email: wizardState.wedding.data.applicantEmail };
             const randomNum = Math.floor(100000 + Math.random() * 900000);
             const referenceId = `WED-${new Date().getFullYear()}-${randomNum}`;
+            const createdTimestamp = new Date().toISOString();
 
             try {
                 const uploadedDocs = [];
                 const missingDocs = [];
 
-                // Helper function to process file inputs safely
                 async function processFileField(elementId, labelName) {
                     const fileInput = document.getElementById(elementId);
                     if (fileInput && fileInput.files && fileInput.files.length > 0) {
@@ -2772,25 +3112,15 @@
                     }
                 }
 
-                // Separated Groom & Bride PSA Birth Certificates
                 await processFileField('wedGroomBirthCertFiles', "Groom's PSA Birth Certificate");
                 await processFileField('wedBrideBirthCertFiles', "Bride's PSA Birth Certificate");
-
-                // Single CENOMAR
                 await processFileField('wedCenomarFiles', 'CENOMAR');
-
-                // Separated Groom & Bride Baptismal Certificates
                 await processFileField('wedGroomBaptismalFiles', "Groom's Baptismal Certificate");
                 await processFileField('wedBrideBaptismalFiles', "Bride's Baptismal Certificate");
-
-                // Separated Groom & Bride Confirmation Certificates
                 await processFileField('wedGroomConfirmationFiles', "Groom's Confirmation Certificate");
                 await processFileField('wedBrideConfirmationFiles', "Bride's Confirmation Certificate");
-
-                // Single Marriage License
                 await processFileField('wedLicenseFiles', 'Marriage License');
 
-                // Optional / Conditional Guest Priest check
                 const hasGuestPriest = document.getElementById('hasGuestPriest')?.checked;
                 const gpFile = document.getElementById('guestPriestLicenseFiles')?.files[0];
                 if (hasGuestPriest) {
@@ -2801,26 +3131,46 @@
                     }
                 }
 
-                // If any required document is missing, set status to 'To Follow-Up'
-                const applicationStatus = missingDocs.length === 0 ? 'Pending' : 'To Follow-Up & Upload Lacking Documents';
+                const preferredDate = wizardState.wedding.data.preferredDate || document.getElementById('weddingSelectedDateInput')?.value || '';
+                const confirmedTime = wizardState.wedding.data.confirmedTime || document.getElementById('weddingSelectedTimeInput')?.value || '';
+
+                // Check First-Come, First-Served conflict using createdAt
+                const conflictCheck = await evaluateSlotConflictFCFS({
+                    sacramentType: 'wedding',
+                    preferredDate,
+                    confirmedTime,
+                    currentCreatedAt: createdTimestamp
+                });
+
+                let applicationStatus = missingDocs.length === 0 ? 'Pending' : 'To Follow-Up & Upload Lacking Documents';
+                let adminNotes = '';
+
+                if (conflictCheck.hasConflict) {
+                    applicationStatus = 'On Hold - Schedule Conflict';
+                    adminNotes = `Placed on hold due to double-booking conflict on ${preferredDate} (Queue #${conflictCheck.position}, First-Come First-Served). Parishioner prompted to reschedule.`;
+                }
 
                 const applicationRecord = {
-                    id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${randomNum}`,
                     referenceId: referenceId,
                     userId: currentUser.id,
                     applicantName: `${wizardState.wedding.data.applicantFirstName || ''} ${wizardState.wedding.data.applicantLastName || ''}`.trim() || currentUser.fullName || 'Parishioner',
+                    applicantEmail: wizardState.wedding.data.applicantEmail || currentUser.email || '',
                     sacramentType: 'wedding',
                     status: applicationStatus,
-                    preferredDate: wizardState.wedding.data.preferredDate || '',
-                    confirmedTime: wizardState.wedding.data.confirmedTime || '',
+                    preferredDate: preferredDate,
+                    confirmedTime: confirmedTime,
                     details: { ...wizardState.wedding.data, hasGuestPriest },
                     documents: uploadedDocs,
-                    missingDocuments: missingDocs, // Stored so admin sees what needs to be followed up
-                    submittedAt: new Date().toISOString()
+                    missingDocuments: missingDocs,
+                    adminNotes: adminNotes,
+                    createdAt: createdTimestamp,
+                    submittedAt: createdTimestamp
                 };
 
+                let savedId = null;
                 if (typeof db !== 'undefined' && db.applications) {
-                    await db.applications.add(applicationRecord);
+                    savedId = await db.applications.add(applicationRecord);
+                    applicationRecord.id = savedId;
                 }
 
                 if (typeof renderUserDashboard === 'function') {
@@ -2832,8 +3182,12 @@
                 wizardState.wedding.currentStep = 1;
                 closeWizardModal('weddingModal');
 
-                document.getElementById('displayRefId').textContent = referenceId;
-                openModal('confirmationModal');
+                if (conflictCheck.hasConflict) {
+                    showDoubleBookingConflictModal(applicationRecord);
+                } else {
+                    document.getElementById('displayRefId').textContent = referenceId;
+                    openModal('confirmationModal');
+                }
             } catch (error) {
                 console.error('Wedding submission error:', error);
                 showAlert('There was an error saving your wedding application. Please try again.');
@@ -3071,14 +3425,6 @@
             renderReschedCalendar();
         }
 
-        // Handle date selection click
-        function selectReschedCalendarDate(dateString) {
-            selectedReschedNewDate = dateString;
-            document.getElementById('reschedNewDateInput').value = dateString;
-            document.getElementById('reschedSelectedDateDisplay').textContent = `Selected New Date: ${dateString}`;
-            renderReschedCalendar();
-        }
-
         // Submit request and make sure it reflects on the admin side
         async function submitRescheduleRequest(event) {
             event.preventDefault();
@@ -3229,43 +3575,6 @@
             }
         }
 
-        // UI Handler when user changes preferred date
-        async function handleDateSelectionChange(event) {
-            const selectedDate = event.target.value;
-            const statusBox = document.getElementById('slotAvailabilityStatus');
-            if (!selectedDate || !statusBox) return;
-
-            statusBox.innerHTML = `<em>Checking parish calendar for ${selectedDate}...</em>`;
-
-            const activeBookings = await checkDateAvailability(selectedDate);
-
-            if (activeBookings.length === 0) {
-                statusBox.innerHTML = `<span style="color: #27ae60; font-weight: bold;">✓ All standard time slots are fully available on this date.</span>`;
-            } else {
-                // Group bookings by time slot
-                const timeCounts = {};
-                activeBookings.forEach(b => {
-                    const time = b.confirmedTime || 'Unspecified Time';
-                    timeCounts[time] = (timeCounts[time] || 0) + 1;
-                });
-
-                let summaryText = `<span style="color: #d35400; font-weight: bold;">⚠️ Existing reservations on this date:</span><ul style="margin: 4px 0 0 16px; padding: 0;">`;
-                for (const [time, count] of Object.entries(timeCounts)) {
-                    const isFull = count >= 3;
-                    summaryText += `<li>${time}: <strong>${count}/3 slots taken</strong> ${isFull ? '<span style="color:red;">(Fully Booked)</span>' : ''}</li>`;
-                }
-                summaryText += `</ul>`;
-                statusBox.innerHTML = summaryText;
-            }
-        }
-
-        // Bind event listeners to date picker inputs when DOM loads
-        document.addEventListener('DOMContentLoaded', () => {
-            const dateInputs = document.querySelectorAll('input[name="preferredDate"], input[name="requestedFuneralDate"]');
-            dateInputs.forEach(input => {
-                input.addEventListener('change', handleDateSelectionChange);
-            });
-        });
         function toggleMobileMenu() {
             const drawer = document.getElementById('mobileDrawer');
             const overlay = document.getElementById('mobileDrawerOverlay');
@@ -3275,33 +3584,10 @@
                 overlay.classList.toggle('active');
             }
         }
-        // ==========================================
-        // 1. SHARED DEXIE INDEXEDDB SCHEMA (VERSION 3)
-        // ==========================================
-        // Update database version to store structured names cleanly
-        const db = new Dexie('ParishPortalDB');
-        db.version(4).stores({
-            users: '++id, email, fullName, role, createdAt',
-            applications: '++id, referenceId, userId, applicantName, applicantEmail, sacramentType, status, preferredDate, confirmedDate, confirmedTime, details, documents, adminNotes, statusHistory, archived, createdAt',
-            notifications: '++id, userId, referenceId, title, message, isRead, createdAt'
-        });
 
         // Global tracking state for background polling
         let lastKnownAppState = {};
 
-        // ==========================================
-        // 2. DOM INITIALIZATION & DATABASE OPENING
-
-
-        // ==========================================
-        // 3. MODAL CONTROLS
-        // ==========================================
-        // Open Modal (Routes baptismModal to the wizard opener)
-        // Global open modal router
-
-        // =========================================================
-        // WEDDING WIZARD OPENER FUNCTION (Fixes ReferenceError)
-        // =========================================================
         if (typeof wizardState !== 'undefined' && !wizardState.wedding) {
             wizardState.wedding = {
                 currentStep: 1,
@@ -3523,6 +3809,18 @@
                 }
             }
         }
+        function generateUUID() {
+            if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+                return crypto.randomUUID();
+            }
+            // Fallback UUID v4 generator for non-HTTPS contexts
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+                const r = (Math.random() * 16) | 0;
+                const v = c === 'x' ? r : (r & 0x3) | 0x8;
+                return v.toString(16);
+            });
+        }
+
         async function handleParishionerRegister(event) {
             if (event) event.preventDefault();
 
@@ -3541,7 +3839,6 @@
             }
 
             try {
-                // Check if an account with this email already exists
                 const existingUser = await db.users.where('email').equalsIgnoreCase(email).first();
                 if (existingUser) {
                     if (typeof showAlert === 'function') {
@@ -3553,9 +3850,10 @@
                 }
 
                 const fullName = `${firstName} ${lastName}`;
+                const newUserId = generateUUID();
 
-                // Create user record in Dexie.js
-                const newUserId = await db.users.add({
+                await db.users.add({
+                    id: newUserId,
                     email: email,
                     password: password,
                     fullName: fullName,
@@ -3563,17 +3861,19 @@
                     createdAt: new Date().toISOString()
                 });
 
-                // Automatically sign them in after successful registration
-                const sessionData = { id: newUserId, fullName: fullName, email: email, role: 'parishioner' };
+                const sessionData = {
+                    id: newUserId,
+                    fullName: fullName,
+                    email: email,
+                    role: 'parishioner'
+                };
                 localStorage.setItem('currentUser', JSON.stringify(sessionData));
 
-                // Reset form and close modal
                 document.getElementById('parishionerRegisterForm').reset();
                 if (typeof closeModal === 'function') {
                     closeModal('authModal');
                 }
 
-                // Refresh UI headers if applicable
                 if (typeof updateHeaderUI === 'function') {
                     updateHeaderUI();
                 }
@@ -3593,6 +3893,7 @@
                 }
             }
         }
+
         function switchAuthTab(tabName) {
             const signInContainer = document.getElementById('signInFormContainer');
             const registerContainer = document.getElementById('registerFormContainer');
@@ -3626,106 +3927,11 @@
             }
         }
 
-        // ==========================================
-        // 4. AUTHENTICATION & SESSION MANAGEMENT
-        // ==========================================
-        async function handleLogin(event) {
-            if (event) event.preventDefault();
-
-            const emailInput = document.getElementById('loginEmail');
-            const passwordInput = document.getElementById('loginPassword');
-
-            if (!emailInput || !passwordInput) {
-                console.error("Login form elements not found in DOM.");
-                return;
-            }
-
-            const email = emailInput.value.trim().toLowerCase();
-            const password = passwordInput.value.trim();
-
-            try {
-                // Retrieve all users to perform a clean, safe case-insensitive lookup
-                const allUsers = await db.users.toArray();
-                const user = allUsers.find(u => u.email && u.email.trim().toLowerCase() === email);
-
-                if (!user) {
-                    showAlert('❌ Login Failed: No account found with this email address. Please register first.');
-                    return;
-                }
-
-                if (user.password === password) {
-                    const sessionUser = {
-                        id: user.id,
-                        fullName: user.fullName,
-                        email: user.email,
-                        role: user.role
-                    };
-                    localStorage.setItem('currentUser', JSON.stringify(sessionUser));
-
-                    closeModal('authModal');
-                    await updateHeaderUI();
-
-                    emailInput.value = '';
-                    passwordInput.value = '';
-
-                    showAlert(`Welcome back, ${user.fullName}!`);
-                } else {
-                    showAlert('❌ Login Failed: Incorrect password.');
-                }
-            } catch (error) {
-                console.error('Critical login error caught:', error);
-                showAlert('❌ An unexpected error occurred during sign in.');
-            }
-        }
-
-        async function handleRegister(formElement) {
-            const firstName = formElement.querySelector('#regFirstName').value.trim();
-            const lastName = formElement.querySelector('#regLastName').value.trim();
-            const email = formElement.querySelector('#regEmail').value.trim();
-            const password = formElement.querySelector('#regPassword').value.trim();
-
-            // Combine into full name for account profile consistency
-            const fullName = `${firstName} ${lastName}`;
-
-            try {
-                // Check if user already exists
-                const existingUser = await db.users.where('email').equals(email).first();
-                if (existingUser) {
-                    showAlert('An account with this email already exists.');
-                    return;
-                }
-
-                const newUser = {
-                    fullName: fullName,
-                    firstName: firstName,
-                    lastName: lastName,
-                    email: email,
-                    password: password,
-                    role: 'parishioner',
-                    createdAt: new Date().toISOString()
-                };
-
-                const userId = await db.users.add(newUser);
-                newUser.id = userId;
-
-                // Save active session
-                localStorage.setItem('currentUser', JSON.stringify(newUser));
-
-                closeModal('authModal');
-                showAlert(`Welcome, ${firstName}! Your account has been created successfully.`);
-
-                // Refresh UI state
-                if (typeof checkAuthSession === 'function') checkAuthSession();
-            } catch (err) {
-                console.error("Registration error:", err);
-                showAlert('Error creating account. Please try again.');
-            }
-        }
-
         // Function to open the mobile notifications modal popup
         function openNotificationsModal(event) {
             if (event) event.preventDefault();
             openModal('mobileNotifModal');
+            runNotificationCheck();
         }
 
         // Global Notification Renderer for both Desktop Dropdown & Mobile Modal
@@ -3796,25 +4002,41 @@
                 return;
             }
 
-            // Desktop Nav HTML (Merged Name + Dashboard Link into the User Profile Badge)
+            // Inside updateHeaderUI() when currentUser exists:
             if (desktopNav) {
                 desktopNav.innerHTML = `
-            <div class="notification-wrapper" id="notifWrapper" style="display: inline-block; position: relative;">
-                <button class="notif-btn" onclick="toggleNotificationDropdown(event)" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #ffffff;">
-                    <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-bell"></use></svg> <span id="notifBadge" style="display: none; background: #e74c3c; color: white; font-size: 10px; font-weight: bold; border-radius: 50%; padding: 2px 6px;">0</span>
-                </button>
-                <div id="notifDropdown" class="notif-dropdown" style="display: none; position: absolute; right: 0; top: 35px; width: 300px; background: white; border: 1px solid #ccc; box-shadow: 0 4px 12px rgba(0,0,0,0.2); border-radius: 6px; z-index: 10000; text-align: left;">
-                    <div style="background: #4a0e17; color: white; padding: 10px 15px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; font-size: 14px;">
-                        <span>Notifications</span>
-                        <small onclick="markAllNotificationsRead()" style="cursor: pointer; text-decoration: underline; font-size: 11px; color: #fef08a;">Mark all read</small>
-                    </div>
-                    <div id="notifList" style="max-height: 280px; overflow-y: auto; font-size: 13px; color: #333;">
-                        <p style="text-align: center; color: #888; padding: 15px; margin: 0;">No notifications yet.</p>
-                    </div>
+        <div class="notification-wrapper" id="notifWrapper" style="display: inline-block; position: relative;">
+            <button class="notif-btn" onclick="toggleNotificationDropdown(event)" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #ffffff;">
+                <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-bell"></use></svg>
+                <span id="notifBadge" style="display: none; background: #e74c3c; color: white; font-size: 10px; font-weight: bold; border-radius: 50%; padding: 2px 6px;">0</span>
+            </button>
+            <div id="notifDropdown" class="notif-dropdown" style="display: none; position: absolute; right: 0; top: 35px; width: 300px; background: white; border: 1px solid #ccc; box-shadow: 0 4px 12px rgba(0,0,0,0.2); border-radius: 6px; z-index: 10000; text-align: left;">
+                <div style="background: #4a0e17; color: white; padding: 10px 15px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; font-size: 14px;">
+                    <span>Notifications</span>
+                    <small onclick="markAllNotificationsRead()" style="cursor: pointer; text-decoration: underline; font-size: 11px; color: #fef08a;">Mark all read</small>
+                </div>
+                <div id="notifList" style="max-height: 280px; overflow-y: auto; font-size: 13px; color: #333;">
+                    <p style="text-align: center; color: #888; padding: 15px; margin: 0;">No notifications yet.</p>
                 </div>
             </div>
-            <a href="#" onclick="openDashboard(event)" style="color: #d4af37; font-weight: bold;"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-user"></use></svg> ${currentUser.fullName}</a>
-        `;
+        </div>
+        <a href="#" onclick="openDashboard(event)" style="color: #d4af37; font-weight: bold;">
+            <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-user"></use></svg> ${currentUser.fullName}
+        </a>
+    `;
+            }
+
+            if (drawerNav) {
+                drawerNav.innerHTML = `
+            <a href="#services" onclick="toggleMobileMenu()">Services</a>
+            <a href="#" onclick="toggleMobileMenu(); openNotificationsModal(event)">
+                <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-bell"></use></svg> Notifications
+                <span id="mobileNotifBadge" style="display: none; background: #e74c3c; color: white; font-size: 11px; font-weight: bold; border-radius: 10px; padding: 2px 8px; margin-left: 5px;">0</span>
+            </a>
+            <a href="#" onclick="toggleMobileMenu(); openDashboard(event)" style="color: #d4af37; font-weight: bold;">
+                <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-user"></use></svg> ${currentUser.fullName} (My Dashboard)
+            </a>
+    `;
             }
 
             // Mobile Drawer Navigation HTML (Merged Name + Dashboard)
@@ -3961,16 +4183,6 @@
 
             // Re-render preview list
             handleInlineFiles({ target: input }, targetListId);
-        }
-
-        // Helper to convert files to base64 if not already present
-        function fileToBase64(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.readAsDataURL(file);
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = error => reject(error);
-            });
         }
 
         // ==========================================
@@ -4209,6 +4421,38 @@
         // 7. DASHBOARD & NOTIFICATIONS
         // ==========================================
         // 1. Upgraded openDashboard function to inject user info into the profile card
+        document.addEventListener('DOMContentLoaded', async () => {
+            showPageLoader('Loading parish portal...');
+            const safetyTimer = setTimeout(hidePageLoader, 6000);
+
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+                if (currentUser && typeof clearDismissedConflictKeys === 'function') {
+                    clearDismissedConflictKeys();
+                }
+
+                if (typeof updateHeaderUI === 'function') {
+                    await updateHeaderUI();
+                }
+
+                // Refresh dashboard data on load/refresh when signed in
+                if (currentUser && typeof renderUserDashboard === 'function') {
+                    await renderUserDashboard();
+                }
+
+                if (typeof checkParishionerScheduleConflicts === 'function') {
+                    await checkParishionerScheduleConflicts();
+                }
+
+                startNotificationPolling();
+            } catch (err) {
+                console.error('Startup initialization error:', err);
+            } finally {
+                clearTimeout(safetyTimer);
+                hidePageLoader();
+            }
+        });
+
         async function openDashboard(event) {
             if (event) event.preventDefault();
             const currentUser = JSON.parse(localStorage.getItem('currentUser'));
@@ -4218,14 +4462,21 @@
                 return;
             }
 
-            // Populate profile details in the top card of the dashboard modal
             const nameEl = document.getElementById('dashUserProfileName');
             const emailEl = document.getElementById('dashUserProfileEmail');
             if (nameEl) nameEl.textContent = `${currentUser.fullName || 'Parishioner'}`;
             if (emailEl) emailEl.textContent = currentUser.email || '';
 
             openModal('dashboardModal');
-            await renderUserDashboard();
+            showDashboardLoader('Refreshing your dashboard...');
+
+            try {
+                if (typeof renderUserDashboard === 'function') {
+                    await renderUserDashboard();
+                }
+            } finally {
+                hideDashboardLoader();
+            }
         }
 
         // 2. Open Edit Profile Modal (Fixes the Uncaught ReferenceError)
@@ -4300,6 +4551,39 @@
             // Show custom success alert notifying user they have logged out
             showAlert('You have successfully logged out of your parish account.', 'Logged Out');
         }
+        window.__parishionerCertMap = window.__parishionerCertMap || {};
+        let __parishionerCertSeq = 0;
+
+        if (typeof window.registerDocumentForViewer !== 'function') {
+            window.registerDocumentForViewer = function (name, dataUrl) {
+                const id = `cert_${++__parishionerCertSeq}`;
+                window.__parishionerCertMap[id] = {
+                    name: name || 'Official_Certificate.pdf',
+                    data: dataUrl || ''
+                };
+                return id;
+            };
+        }
+
+        if (typeof window.viewDocumentById !== 'function') {
+            window.viewDocumentById = function (id) {
+                const item = window.__parishionerCertMap[id];
+                if (!item || !item.data) {
+                    if (typeof showAlert === 'function') {
+                        showAlert('Certificate file is not available to preview.', 'Certificate Unavailable');
+                    }
+                    return;
+                }
+                const win = window.open('', '_blank');
+                if (win) {
+                    if (String(item.data).startsWith('data:application/pdf')) {
+                        win.document.write(`<iframe src="${item.data}" style="width:100%;height:100%;border:none;"></iframe>`);
+                    } else {
+                        win.document.write(`<img src="${item.data}" alt="${item.name}" style="max-width:100%;height:auto;display:block;margin:auto;" />`);
+                    }
+                }
+            };
+        }
 
         async function renderUserDashboard() {
             const currentUser = JSON.parse(localStorage.getItem('currentUser'));
@@ -4307,12 +4591,50 @@
             if (!currentUser || !container) return;
 
             try {
-                const userApps = await db.applications
+                const activeByUser = await db.applications
                     .where('userId')
                     .equals(currentUser.id)
                     .toArray();
 
-                // Store globally so tab filters can reference it if needed
+                const archivedByUser = (typeof db.archivedApplications !== 'undefined')
+                    ? await db.archivedApplications
+                        .where('userId')
+                        .equals(currentUser.id)
+                        .toArray()
+                    : [];
+
+                const userEmail = (currentUser.email || '').trim().toLowerCase();
+                const activeByEmail = userEmail
+                    ? await db.applications
+                        .filter(a => (a.applicantEmail || '').trim().toLowerCase() === userEmail)
+                        .toArray()
+                    : [];
+
+                const archivedByEmail = (userEmail && typeof db.archivedApplications !== 'undefined')
+                    ? await db.archivedApplications
+                        .filter(a => (a.applicantEmail || '').trim().toLowerCase() === userEmail)
+                        .toArray()
+                    : [];
+
+                const mergedList = [
+                    ...activeByUser.map(a => ({ ...a, archived: Boolean(a.archived) })),
+                    ...activeByEmail.map(a => ({ ...a, archived: Boolean(a.archived) })),
+                    ...archivedByUser.map(a => ({ ...a, archived: true, status: a.status || 'Completed' })),
+                    ...archivedByEmail.map(a => ({ ...a, archived: true, status: a.status || 'Completed' }))
+                ];
+
+                const seenKeys = new Set();
+                const userApps = [];
+                mergedList.forEach(app => {
+                    const key = app.referenceId
+                        ? `ref:${app.referenceId}`
+                        : `${app.archived ? 'arch' : 'act'}:${app.id}`;
+                    if (!seenKeys.has(key)) {
+                        seenKeys.add(key);
+                        userApps.push(app);
+                    }
+                });
+
                 window.currentUserApplications = userApps;
 
                 if (userApps.length === 0) {
@@ -4320,9 +4642,21 @@
                     return;
                 }
 
+                const activeTabBtn = document.getElementById('parishionerTabActive');
+                const completedTabBtn = document.getElementById('parishionerTabCompleted');
+                const activeTabSelected = !completedTabBtn ||
+                    (activeTabBtn && activeTabBtn.style.background.includes('153, 27, 27'));
+                const currentCategory = activeTabSelected ? 'active' : 'completed';
+
                 let html = `<div style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">`;
 
                 userApps.forEach(app => {
+                    const isCompletedApp = Boolean(app.archived) ||
+                        (app.status || '').toLowerCase() === 'completed' ||
+                        Boolean(app.certificateUploaded);
+                    const cardCategory = isCompletedApp ? 'completed' : 'active';
+                    const displayMode = cardCategory === currentCategory ? 'flex' : 'none';
+
                     const notes = app.adminNotes || app.adminNote || 'No notes yet.';
                     const confirmedText = app.confirmedDate
                         ? `<strong>${app.confirmedDate}</strong> @ ${app.confirmedTime || 'TBD'}`
@@ -4330,68 +4664,83 @@
 
                     let statusColor = '#e67e22';
                     if (app.status === 'Approved') statusColor = '#27ae60';
-                    if (app.status === 'Completed') statusColor = '#2980b9';
+                    if (app.status === 'Completed' || isCompletedApp) statusColor = '#2980b9';
                     if (app.status === 'Rejected') statusColor = '#c0392b';
                     if (app.status === 'To Follow-Up & Upload Lacking Documents' || app.status === 'Needs Revision') statusColor = '#d35400';
                     if (app.status === 'Scheduled for Seminar' || app.status === 'Scheduled for Ceremony') statusColor = '#8e44ad';
 
                     let actionButtonsHtml = '';
 
-                    if (app.status === 'Pending') {
-                        actionButtonsHtml += `
-                    <button onclick="parishionerDeleteApplication('${app.id}')" style="background: #e74c3c; color: white; border: none; padding: 7px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">
-                        Cancel Application
-                    </button>
-                `;
+                    if (!isCompletedApp) {
+                        if (app.status === 'Pending') {
+                            actionButtonsHtml += `
+                        <button onclick="parishionerDeleteApplication('${app.id}')" style="background: #e74c3c; color: white; border: none; padding: 7px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">
+                            Cancel Application
+                        </button>
+                    `;
+                        }
+
+                        if (app.status === 'To Follow-Up & Upload Lacking Documents' || app.status === 'Needs Revision') {
+                            actionButtonsHtml += `
+                        <button onclick="openResubmitDocsModal('${app.id}')" style="background: #d35400; color: white; border: none; padding: 7px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">
+                            Upload Lacking Docs
+                        </button>
+                        <button onclick="parishionerDeleteApplication('${app.id}')" style="background: #e74c3c; color: white; border: none; padding: 7px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">
+                            Cancel Application
+                        </button>
+                    `;
+                        }
+
+                        if (app.status === 'Reviewed & Ready for Payment') {
+                            actionButtonsHtml += `
+                        <button onclick="openPaymentModal('${app.id}')" style="background: #1e5631; color: white; border: none; padding: 7px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">
+                            Pay via GCash QR
+                        </button>
+                    `;
+                        } else if (app.status === 'Reviewing') {
+                            actionButtonsHtml += `
+                        <button onclick="openRescheduleRequestModal('${app.id}')" style="background: #1877f2; color: white; border: none; padding: 7px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">
+                            Request Reschedule
+                        </button>
+                    `;
+                        }
+
+                        if (app.status === 'On Hold - Schedule Conflict') {
+                            statusColor = '#d97706';
+                            actionButtonsHtml += `
+                        <button onclick="openRescheduleRequestModal('${app.id}')" style="background: #d97706; color: white; border: none; padding: 7px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">
+                            ⚠️ Conflict: Reschedule Date
+                        </button>
+                        <button onclick="parishionerDeleteApplication('${app.id}')" style="background: #e74c3c; color: white; border: none; padding: 7px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">
+                            Cancel Application
+                        </button>
+                    `;
+                        }
+
+                        if (app.status === 'Approved') {
+                            actionButtonsHtml += `
+                        <span style="color: #27ae60; font-weight: bold; font-size: 12px;">
+                            🔒 Approved (Rescheduling is locked)
+                        </span>
+                    `;
+                        }
+
+                        if (app.status && (app.status.includes('Seminar') || app.status.includes('Scheduled'))) {
+                            actionButtonsHtml += `
+                        <button onclick="openAttendanceQrModal('${app.referenceId}')" style="background: #8e44ad; color: white; border: none; padding: 7px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">
+                            View Attendance QR
+                        </button>
+                    `;
+                        }
                     }
 
-                    if (app.status === 'To Follow-Up & Upload Lacking Documents' || app.status === 'Needs Revision') {
-                        actionButtonsHtml += `
-                    <button onclick="openResubmitDocsModal('${app.id}')" style="background: #d35400; color: white; border: none; padding: 7px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">
-                        Upload Lacking Docs
-                    </button>
-                    <button onclick="parishionerDeleteApplication('${app.id}')" style="background: #e74c3c; color: white; border: none; padding: 7px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">
-                        Cancel Application
-                    </button>
-                `;
-                    }
-
-                    if (app.status === 'Reviewed & Ready for Payment') {
-                        actionButtonsHtml += `
-                    <button onclick="openPaymentModal('${app.id}')" style="background: #1e5631; color: white; border: none; padding: 7px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">
-                        Pay via GCash QR
-                    </button>
-                `;
-                    } else if (app.status === 'Reviewing') {
-                        actionButtonsHtml += `
-                    <button onclick="openRescheduleRequestModal('${app.id}')" style="background: #1877f2; color: white; border: none; padding: 7px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">
-                        Request Reschedule
-                    </button>
-                `;
-                    }
-
-                    if (app.status === 'Approved') {
-                        actionButtonsHtml += `
-                    <span style="color: #27ae60; font-weight: bold; font-size: 12px;">
-                        🔒 Approved (Rescheduling is locked)
-                    </span>
-                `;
-                    }
-                    // 👉 ADD THIS NEW BLOCK HERE:
-                    if (app.status && (app.status.includes('Seminar') || app.status.includes('Scheduled'))) {
-                        actionButtonsHtml += `
-                    <button onclick="openAttendanceQrModal('${app.referenceId}')" style="background: #8e44ad; color: white; border: none; padding: 7px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;">
-                        View Attendance QR
-                    </button>
-                `;
-                    }
-
-                    const isCompletedApp = Boolean(app.archived) || (app.status || '').toLowerCase() === 'completed' || Boolean(app.certificateUploaded);
                     const hasDigitalCert = Boolean(app.certificateUploaded || app.digitalCertificate);
-
                     let certificateButtonHtml = '';
                     if (hasDigitalCert && app.digitalCertificate) {
-                        const certViewerId = registerDocumentForViewer(app.digitalCertificate.name || 'Official_Certificate.pdf', app.digitalCertificate.data);
+                        const certViewerId = registerDocumentForViewer(
+                            app.digitalCertificate.name || 'Official_Certificate.pdf',
+                            app.digitalCertificate.data
+                        );
                         certificateButtonHtml = `
                     <div style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed #cbd5e1; display: flex; justify-content: space-between; align-items: center;">
                         <span style="font-size: 12px; font-weight: bold; color: #166534;">Official Digital Certificate Ready</span>
@@ -4402,16 +4751,15 @@
                 `;
                     }
 
-                    // Clean card structure with data-app-category attribute for tab switching
                     html += `
-                <div data-app-category="${isCompletedApp ? 'completed' : 'active'}" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; display: ${isCompletedApp ? 'none' : 'block'};">
+                <div data-app-category="${cardCategory}" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.04); flex-direction: column; gap: 10px; margin-bottom: 12px; display: ${displayMode};">
                     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px;">
                         <div>
                             <span style="font-size: 11px; color: #64748b; display: block; text-transform: uppercase; font-weight: bold;">Reference ID</span>
                             <strong style="font-size: 15px; color: #4a0e17;">${app.referenceId}</strong>
                         </div>
                         <span style="background-color: ${statusColor}; color: white; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; text-align: center;">
-                            ${app.status}
+                            ${app.status || 'Completed'}
                         </span>
                     </div>
 
@@ -4773,49 +5121,6 @@
             showAlert('GCash payment receipt submitted successfully! Staff will verify your payment.', 'Payment Submitted');
         }
 
-        // Global storage for resubmission files
-        window.resubmissionFilesData = window.resubmissionFilesData || {};
-        function getNormalizedDocuments(docsField) {
-            let items = [];
-            if (!docsField) return items;
-            if (Array.isArray(docsField)) {
-                docsField.forEach((d, idx) => {
-                    if (typeof d === 'string') {
-                        items.push({ name: `Document ${idx + 1}`, data: d, type: 'Document' });
-                    } else if (d) {
-                        items.push({
-                            name: d.name || d.fileName || d.documentTitle || d.documentType || `Document ${idx + 1}`,
-                            data: d.data || d.fileData || d.url || '',
-                            type: d.documentType || d.documentTitle || d.label || 'Document'
-                        });
-                    }
-                });
-            } else if (typeof docsField === 'object') {
-                for (const [key, val] of Object.entries(docsField)) {
-                    if (Array.isArray(val)) {
-                        val.forEach((f, idx) => {
-                            if (typeof f === 'string') {
-                                items.push({ name: `${key} (${idx + 1})`, data: f, type: key });
-                            } else if (f) {
-                                items.push({
-                                    name: f.name || f.fileName || f.documentTitle || `${key} (${idx + 1})`,
-                                    data: f.data || f.fileData || f.url || '',
-                                    type: key
-                                });
-                            }
-                        });
-                    } else if (val && typeof val === 'object') {
-                        items.push({
-                            name: val.name || val.fileName || val.documentTitle || key,
-                            data: val.data || val.fileData || val.url || '',
-                            type: key
-                        });
-                    }
-                }
-            }
-            return items;
-        }
-
         function autofillUserData() {
             const currentUser = JSON.parse(localStorage.getItem('currentUser'));
             if (!currentUser) return;
@@ -4846,68 +5151,6 @@
             });
         }
 
-        async function checkApplicationUpdates() {
-            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-            if (!currentUser || typeof db === 'undefined' || !db.notifications || !db.applications) return;
-
-            try {
-                const apps = await db.applications.where('userId').equals(currentUser.id).toArray();
-
-                for (const app of apps) {
-                    const previous = lastKnownAppState[app.id];
-
-                    if (previous) {
-                        let notifTitle = '';
-                        let notifMessage = '';
-
-                        // 1. Detect Status Change (e.g. Approved, Needs Revision, Rejected)
-                        if (previous.status !== app.status) {
-                            notifTitle = `Status Updated: ${app.referenceId}`;
-                            notifMessage = `Your ${app.sacramentType.toUpperCase()} application status changed from "${previous.status}" to "${app.status}".`;
-                        }
-
-                        // 2. Detect Appointment Date/Time Assignment or Reschedule
-                        else if ((previous.confirmedDate !== app.confirmedDate || previous.confirmedTime !== app.confirmedTime) && app.confirmedDate) {
-                            notifTitle = `Appointment Scheduled!`;
-                            notifMessage = `Parish Secretariat confirmed your ${app.sacramentType.toUpperCase()} schedule for ${app.confirmedDate} at ${app.confirmedTime || 'TBD'}.`;
-                        }
-
-                        // If a change occurred, record in IndexedDB and launch native OS Notification
-                        if (notifTitle && notifMessage) {
-                            await db.notifications.add({
-                                userId: currentUser.id,
-                                referenceId: app.referenceId,
-                                title: notifTitle,
-                                message: notifMessage,
-                                isRead: false,
-                                createdAt: new Date().toISOString()
-                            });
-
-                            // Trigger Native System/Mobile Banner Notification
-                            if ('Notification' in window && Notification.permission === 'granted') {
-                                new Notification(notifTitle, {
-                                    body: notifMessage,
-                                    icon: '/favicon.webp',
-                                    badge: '/favicon.webp',
-                                    tag: app.referenceId // Prevents duplicate stacking
-                                });
-                            }
-                        }
-                    }
-
-                    // Update tracked state snapshot
-                    lastKnownAppState[app.id] = {
-                        status: app.status,
-                        confirmedDate: app.confirmedDate,
-                        confirmedTime: app.confirmedTime
-                    };
-                }
-
-                await renderNotifications();
-            } catch (err) {
-                console.error("Error checking application status updates:", err);
-            }
-        }
         function addWeddingSponsorRow() {
             const list = document.getElementById('weddingSponsorsList');
             const currentRows = list.getElementsByClassName('sponsor-row').length;
@@ -4963,22 +5206,6 @@
                 addGodparentRow();
             }
         });
-
-        function resetGodparentRows() {
-            const list = document.getElementById('godparentList');
-            if (list) list.innerHTML = '';
-        }
-
-        // Auto-populates Requested Funeral Date when Date of Passing changes
-        function autoSyncFuneralDate() {
-            const passingDate = document.getElementById('dateOfPassing').value;
-            const funeralInput = document.getElementById('requestedFuneralDate');
-
-            if (passingDate && funeralInput) {
-                // Automatically set the funeral date to match the passing date
-                funeralInput.value = passingDate;
-            }
-        }
 
         // Reusable Custom Alert Replacer
         function showAlert(message, title = 'Parish Portal Notice') {
@@ -5057,195 +5284,6 @@
             }
         });
 
-        // Function to view secretariat remarks in a modal
-        function viewParishionerNotes(refId, status, notes) {
-            const titleEl = document.getElementById('customNotesTitle');
-            const subtitleEl = document.getElementById('customNotesSubtitle');
-            const inputGroup = document.getElementById('customNotesInput')?.parentElement;
-            const confirmBtn = document.getElementById('customNotesConfirmBtn');
-
-            if (titleEl) titleEl.textContent = `Secretariat Remarks (${refId})`;
-            if (subtitleEl) subtitleEl.innerHTML = `<strong>Status:</strong> ${status}<br><br><strong>Note from Parish Office:</strong><br>${notes}`;
-
-            // Hide input and confirm button for view-only parishioner mode
-            if (inputGroup) inputGroup.style.display = 'none';
-            if (confirmBtn) confirmBtn.style.display = 'none';
-
-            openModal('customNotesModal');
-        }
-
-        // Standard Parish Time Blocks
-        const FB_PARISH_SLOTS = [
-            { time: '08:00', label: '8:00 AM' },
-            { time: '10:00', label: '10:00 AM' },
-            { time: '13:30', label: '1:30 PM' },
-            { time: '15:30', label: '3:30 PM' }
-        ];
-
-        async function renderFBCalendar() {
-            const gridEl = document.getElementById('fbCalendarGrid');
-            const labelEl = document.getElementById('calMonthYearLabel');
-            if (!gridEl || !labelEl) return;
-
-            const year = currentCalDate.getFullYear();
-            const month = currentCalDate.getMonth();
-
-            // Set Header label (e.g., "October 2026")
-            const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-            labelEl.textContent = `${monthNames[month]} ${year}`;
-
-            // Get first day of month and total days
-            const firstDayIndex = new Date(year, month, 1).getDay();
-            const totalDays = new Date(year, month + 1, 0).getDate();
-            const todayStr = new Date().toISOString().split('T')[0];
-
-            // Fetch all active appointments from Dexium/Dexie to check occupancy across the month
-            let allApps = [];
-            try {
-                if (typeof db !== 'undefined' && db.applications) {
-                    allApps = await db.applications.where('status').notEqual('Rejected').toArray();
-                }
-            } catch (err) {
-                console.error("Error fetching apps for calendar:", err);
-            }
-
-            let html = '';
-
-            // Blank padding cells for previous month offset
-            for (let i = 0; i < firstDayIndex; i++) {
-                html += `<div style="padding: 10px;"></div>`;
-            }
-
-            // Render days of the current month
-            for (let day = 1; day <= totalDays; day++) {
-                const formattedDay = String(day).padStart(2, '0');
-                const formattedMonth = String(month + 1).padStart(2, '0');
-                const dateString = `${year}-${formattedMonth}-${formattedDay}`;
-
-                // Count total bookings on this date across all slots (Max capacity = 4 slots * 3 limit = 12 total daily capacity)
-                const dateBookings = allApps.filter(app => (app.confirmedDate || app.preferredDate) === dateString);
-                const totalBookedCount = dateBookings.length;
-                const isFullyBooked = totalBookedCount >= 12; // 3 per slot * 4 slots
-                const isPast = dateString < todayStr;
-                const isSelected = selectedDateStr === dateString;
-
-                let bgStyle = '#f0f2f5'; // Default available
-                let textStyle = '#050505';
-                let cursorStyle = 'pointer';
-                let badgeText = 'Available';
-                let badgeColor = '#2e7d32';
-
-                if (isPast) {
-                    bgStyle = '#e4e6eb';
-                    textStyle = '#b0b3b8';
-                    cursorStyle = 'not-allowed';
-                    badgeText = 'Past';
-                    badgeColor = '#65676b';
-                } else if (isFullyBooked) {
-                    bgStyle = '#f8d7da';
-                    textStyle = '#721c24';
-                    badgeText = 'Full';
-                    badgeColor = '#c0392b';
-                } else if (totalBookedCount > 0) {
-                    badgeText = `${12 - totalBookedCount} left`;
-                    badgeColor = '#d35400';
-                }
-
-                if (isSelected) {
-                    bgStyle = '#1877f2'; // Facebook Blue for selected date
-                    textStyle = '#ffffff';
-                    badgeColor = '#ffffff';
-                }
-
-                html += `
-            <div onclick="${isPast ? '' : `selectFBCalendarDate('${dateString}')`}" 
-                 style="background: ${bgStyle}; color: ${textStyle}; padding: 8px 4px; border-radius: 6px; cursor: ${cursorStyle}; font-size: 13px; transition: transform 0.1s; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; border: ${isSelected ? '2px solid #000' : '1px solid transparent'};">
-                <strong style="font-size: 14px;">${day}</strong>
-                <span style="font-size: 9px; font-weight: bold; color: ${badgeColor}; margin-top: 2px;">${badgeText}</span>
-            </div>
-        `;
-            }
-
-            gridEl.innerHTML = html;
-        }
-
-        function changeCalendarMonth(direction) {
-            currentCalDate.setMonth(currentCalDate.getMonth() + direction);
-            renderFBCalendar();
-        }
-
-        // When user clicks a specific date on the Facebook-style calendar
-        async function selectFBCalendarDate(dateStr) {
-            selectedDateStr = dateStr;
-            document.getElementById('fbSelectedDateInput').value = dateStr;
-
-            // Re-render calendar grid to highlight the selected date box
-            renderFBCalendar();
-
-            // Show and load time slots panel
-            const panel = document.getElementById('fbTimeslotPanel');
-            const header = document.getElementById('selectedDateHeader');
-            const slotGrid = document.getElementById('fbTimeslotGrid');
-
-            panel.style.display = 'block';
-            header.textContent = `Available Timeslots for ${dateStr}`;
-            slotGrid.innerHTML = `<p style="color: #65676b; font-size: 12px; margin: 0;">Loading timeslots...</p>`;
-
-            try {
-                const existingApps = await db.applications
-                    .where('status')
-                    .notEqual('Rejected')
-                    .toArray();
-
-                const dateApps = existingApps.filter(app => (app.confirmedDate || app.preferredDate) === dateStr);
-                const MAX_PER_SLOT = 3;
-
-                let slotHtml = '';
-                FB_PARISH_SLOTS.forEach(slot => {
-                    const countForSlot = dateApps.filter(app => app.confirmedTime === slot.time || app.confirmedTime === slot.label).length;
-                    const isFull = countForSlot >= MAX_PER_SLOT;
-
-                    if (isFull) {
-                        slotHtml += `
-                    <div style="background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; padding: 8px; border-radius: 6px; text-align: center; font-size: 12px; opacity: 0.7; cursor: not-allowed;">
-                        <strong>${slot.label}</strong><br>
-                        <span style="font-size: 10px; font-weight: bold;">Fully Booked</span>
-                    </div>
-                `;
-                    } else {
-                        slotHtml += `
-                    <div onclick="selectFBTimeSlot('${slot.time}', this)" class="fb-time-box" style="background: #e7f3ff; border: 1px solid #1877f2; color: #1877f2; padding: 8px; border-radius: 6px; text-align: center; font-size: 12px; cursor: pointer; transition: all 0.2s;">
-                        <strong>${slot.label}</strong><br>
-                        <span style="font-size: 10px;">${MAX_PER_SLOT - countForSlot} slots left</span>
-                    </div>
-                `;
-                    }
-                });
-
-                slotGrid.innerHTML = slotHtml;
-            } catch (err) {
-                console.error("Error loading time slots:", err);
-                slotGrid.innerHTML = `<p style="color: red; font-size: 12px;">Error loading slots.</p>`;
-            }
-        }
-
-        function selectFBTimeSlot(timeVal, element) {
-            document.querySelectorAll('.fb-time-box').forEach(box => {
-                box.style.background = '#e7f3ff';
-                box.style.color = '#1877f2';
-            });
-
-            element.style.background = '#1877f2';
-            element.style.color = '#ffffff';
-
-            document.getElementById('fbSelectedTimeInput').value = timeVal;
-        }
-
-        // Initialize calendar when modal opens or DOM loads
-        document.addEventListener('DOMContentLoaded', () => {
-            renderFBCalendar();
-        });
-
 
         function onBaptismTypeChanged() {
             selectedBapDateStr = '';
@@ -5300,6 +5338,20 @@
             }
 
             for (let day = 1; day <= totalDays; day++) {
+
+                const activeBaptismApps = allApps.filter(app => {
+                    const appStatus = (app.status || '').toLowerCase();
+                    if (appStatus === 'rejected' || app.archived) return false;
+
+                    const dbType = (app.sacramentType || '').toLowerCase();
+                    const refId = (app.referenceId || '').toUpperCase();
+
+                    if (baptismType === 'group') {
+                        return dbType.includes('group') || dbType === 'baptism' || refId.startsWith('GRP');
+                    }
+                    return dbType.includes('individual') || refId.startsWith('IND');
+                });
+
                 const formattedDay = String(day).padStart(2, '0');
                 const formattedMonth = String(month + 1).padStart(2, '0');
                 const dateString = `${year}-${formattedMonth}-${formattedDay}`;
@@ -5372,14 +5424,16 @@
                 const canClick = isAllowedDay && !isPast && !isFullyBooked;
 
                 html += `
-        <div ${canClick ? `onclick="selectBapCalendarDate('${dateString}')"` : ''} 
-             style="background: ${bgStyle}; color: ${textStyle}; padding: 8px 4px; border-radius: 6px; cursor: ${cursorStyle}; font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; border: ${isSelected ? '2px solid #000' : '1px solid transparent'}; opacity: ${canClick ? '1' : '0.65'};">
-            <strong style="font-size: 14px;">${day}</strong>
-            <span style="width: 7px; height: 7px; background: ${dotColor}; border-radius: 50%; display: inline-block; margin-top: 6px;" title="${statusTooltip}"></span>
-        </div>`;
+                    <div ${canClick ? `onclick="selectBapCalendarDate('${dateString}')"` : ''} 
+                        style="background: ${bgStyle}; color: ${textStyle}; padding: 8px 4px; border-radius: 6px; cursor: ${cursorStyle}; font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; border: ${isSelected ? '2px solid #000' : '1px solid transparent'}; opacity: ${canClick ? '1' : '0.65'};">
+                        <strong style="font-size: 14px;">${day}</strong>
+                        <span style="width: 7px; height: 7px; background: ${dotColor}; border-radius: 50%; display: inline-block; margin-top: 6px;" title="${statusTooltip}"></span>
+                    </div>`;
 
-                gridEl.innerHTML = html;
             }
+
+            gridEl.innerHTML = html;
+
         }
 
         async function selectBapCalendarDate(dateStr) {
@@ -5743,7 +5797,6 @@
             todayObj.setHours(0, 0, 0, 0);
             const todayStr = formatLocalDate(todayObj);
 
-            // 1. Declare occupiedDates properly before querying Dexie
             const occupiedDates = new Set();
 
             try {
@@ -5774,7 +5827,6 @@
             const maxIntermentStr = pickingInterment ? getMaxAllowedIntermentStr(funeralWakeStartDate) : null;
             const firstBlockerStr = pickingInterment ? getFirstOccupiedFromStart(funeralWakeStartDate, occupiedDates) : null;
 
-            // 2. Compute earliest occupied date from start date (or today) onward
             const occupiedSorted = Array.from(occupiedDates).sort();
             const boundaryStart = funeralWakeStartDate || todayStr;
             const firstOccupiedAfterBoundary = occupiedSorted.find(d => d >= boundaryStart) || null;
@@ -5782,12 +5834,10 @@
 
             let html = '';
 
-            // Blank padding cells for days before the 1st of the month
             for (let i = 0; i < firstDayIndex; i++) {
                 html += `<div></div>`;
             }
 
-            // Actual calendar day cells
             for (let day = 1; day <= totalDays; day++) {
                 const formattedDay = String(day).padStart(2, '0');
                 const formattedMonth = String(month + 1).padStart(2, '0');
@@ -5810,14 +5860,13 @@
                         (maxIntermentStr && dateString > maxIntermentStr) ||
                         (firstBlockerStr && dateString >= firstBlockerStr));
 
-
-                let bgStyle = '#f1f5f9';
-                let textStyle = '#94a3b8';
-                let dotColor = '#94a3b8';
-                let statusTooltip = 'Unavailable';
-                let cursorStyle = 'not-allowed';
-                let borderStyle = '1px solid #e2e8f0';
-                let clickAttr = '';
+                let bgStyle = '#f0fdf4';
+                let textStyle = '#166534';
+                let dotColor = '#10b981';
+                let statusTooltip = 'Available';
+                let cursorStyle = 'pointer';
+                let borderStyle = '1px solid #bbf7d0';
+                let clickAttr = `onclick="selectFuneralCalendarDate('${dateString}')"`;
 
                 if (inSelectedSpan) {
                     bgStyle = '#1877f2';
@@ -5825,7 +5874,6 @@
                     dotColor = '#ffffff';
                     statusTooltip = 'Selected Wake Span';
                     borderStyle = '2px solid #0f172a';
-                    clickAttr = `onclick="selectFuneralCalendarDate('${dateString}')"`;
                 } else if (isPast) {
                     bgStyle = '#f1f5f9';
                     textStyle = '#94a3b8';
@@ -5833,6 +5881,14 @@
                     statusTooltip = 'Past Date';
                     cursorStyle = 'not-allowed';
                     borderStyle = '1px solid #e2e8f0';
+                    clickAttr = '';
+                } else if (isOccupied) {
+                    bgStyle = '#fef2f2';
+                    textStyle = '#991b1b';
+                    dotColor = '#ef4444';
+                    statusTooltip = 'Occupied / Walk-In Booked';
+                    cursorStyle = 'not-allowed';
+                    borderStyle = '1px solid #fecaca';
                     clickAttr = '';
                 } else if (isBeyondCompletedSpan || isBeyondMaxSpan || beyondOccupied) {
                     bgStyle = '#f1f5f9';
@@ -5844,19 +5900,10 @@
                     cursorStyle = spanCompleted ? 'pointer' : 'not-allowed';
                     borderStyle = '1px solid #e2e8f0';
                     clickAttr = spanCompleted ? `onclick="selectFuneralCalendarDate('${dateString}')"` : '';
-                } else if (isOccupied) {
-                    bgStyle = '#fef2f2';
-                    textStyle = '#991b1b';
-                    dotColor = '#ef4444';
-                    statusTooltip = 'Occupied / Walk-In Booked';
-                    cursorStyle = 'not-allowed';
-                    borderStyle = '1px solid #fecaca';
-                    clickAttr = '';
                 }
 
-                if (isToday) {
+                if (isToday && !inSelectedSpan) {
                     if (isOccupied) {
-                        // Today is occupied -> Red
                         bgStyle = '#fef2f2';
                         textStyle = '#991b1b';
                         dotColor = '#ef4444';
@@ -5865,7 +5912,6 @@
                         borderStyle = '2px solid #ef4444';
                         clickAttr = '';
                     } else {
-                        // Today is available -> Green
                         bgStyle = '#f0fdf4';
                         textStyle = '#166534';
                         dotColor = '#10b981';
@@ -5875,14 +5921,15 @@
                         clickAttr = `onclick="selectFuneralCalendarDate('${dateString}')"`;
                     }
                 }
+
                 html += `
-                    <div ${clickAttr}
-                        title="${statusTooltip}"
-                        style="background: ${bgStyle}; color: ${textStyle}; padding: 8px 4px; border-radius: 6px; font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; border: ${borderStyle}; cursor: ${cursorStyle};">
-                        <strong style="font-size: 14px;">${day}</strong>
-                        <span style="width: 7px; height: 7px; background: ${dotColor}; border-radius: 50%; display: inline-block; margin-top: 6px;"></span>
-                    </div>
-                `;
+                            <div ${clickAttr}
+                                title="${statusTooltip}"
+                                style="background: ${bgStyle}; color: ${textStyle}; padding: 8px 4px; border-radius: 6px; font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; border: ${borderStyle}; cursor: ${cursorStyle};">
+                                <strong style="font-size: 14px;">${day}</strong>
+                                <span style="width: 7px; height: 7px; background: ${dotColor}; border-radius: 50%; display: inline-block; margin-top: 6px;"></span>
+                            </div>
+                        `;
             }
 
             gridEl.innerHTML = html;
@@ -6003,31 +6050,6 @@
             <strong>Stipend Total:</strong> <span style="color: #27ae60; font-weight: bold;">₱${totalFee.toLocaleString()}</span> (@ ₱${ratePerDay.toLocaleString()}/day)
         </div>
     `;
-        }
-
-        function updateFuneralFeeCalculation() {
-            const daysInput = document.getElementById('wakeDaysInput');
-            const airconCheck = document.getElementById('chapelAirconCheck');
-            const noticeBox = document.getElementById('funeralFeeNotice');
-            const feeInput = document.getElementById('funeralCalculatedFeeInput');
-            const startDateInput = document.getElementById('dateOfPassing');
-            const intermentInput = document.getElementById('intermentDateInput');
-
-            const days = parseInt(daysInput.value) || 1;
-            const hasAircon = airconCheck.checked;
-            const ratePerDay = hasAircon ? 6000 : 2000;
-            const totalFee = days * ratePerDay;
-
-            feeInput.value = totalFee;
-
-            noticeBox.innerHTML = `Estimated Total Stipend: <strong>₱${totalFee.toLocaleString()}</strong> (${days} Day(s) ${hasAircon ? 'With Aircon @ ₱6,000/day' : 'Standard @ ₱2,000/day'})`;
-
-            // Automatically suggest interment date based on start date + wake days
-            if (startDateInput.value) {
-                let startDate = new Date(startDateInput.value);
-                startDate.setDate(startDate.getDate() + (days - 1));
-                intermentInput.value = startDate.toISOString().split('T')[0];
-            }
         }
 
         // --- 1. RENDER PAYMENT SECTION (IF EMBEDDED IN UI) ---
@@ -6285,46 +6307,598 @@
             showAlert('Your GCash payment receipt has been successfully submitted to the parish secretariat for verification!', 'Payment Submitted');
         }
 
-        function getStatusBadgeStyle(status) {
-            switch ((status || '').toLowerCase()) {
-                case 'approved': return { bg: '#e8f5e9', color: '#2e7d32' };
-                case 'pending': return { bg: '#fff8e1', color: '#f57f17' };
-                case 'reschedule requested': return { bg: '#fff3cd', color: '#856404' }; // ⚠️ Amber/Yellow highlight for reschedule
-                case 'cancelled': return { bg: '#ffebee', color: '#c62828' };
-                case 'reviewing': return { bg: '#e3f2fd', color: '#1565c0' };
-                default: return { bg: '#f1f5f9', color: '#475569' };
+
+        async function evaluateSlotConflictFCFS({ sacramentType, preferredDate, confirmedTime, currentCreatedAt }) {
+            if (!preferredDate || typeof db === 'undefined' || !db.applications) {
+                return { hasConflict: false, position: 1, capacity: 1 };
             }
+
+            const normType = (sacramentType || '').toLowerCase();
+            const isWedding = normType.includes('wedding');
+            const isIndividualBap = normType.includes('individual');
+            const isGroupBap = normType.includes('group') || normType === 'baptism';
+
+            // Slot capacity rules matching your calendar:
+            // Wedding = 1/day | Individual Baptism = 1/day | Group Baptism = 3/day
+            const capacity = isGroupBap ? 3 : 1;
+
+            const allApps = await db.applications.toArray();
+
+            const competingApps = allApps.filter(app => {
+                const st = (app.status || '').toLowerCase();
+                if (st === 'rejected' || st === 'cancelled' || app.archived) return false;
+
+                const appDate = (app.confirmedDate || app.preferredDate || '').slice(0, 10);
+                if (appDate !== preferredDate.slice(0, 10)) return false;
+
+                const appType = (app.sacramentType || '').toLowerCase();
+                const ref = (app.referenceId || '').toUpperCase();
+
+                if (isWedding) {
+                    // Strictly 1 wedding per day, plus Saturday morning baptism conflict check
+                    const isSameWedding = appType.includes('wedding') || ref.startsWith('WED');
+                    const dayOfWeek = new Date(preferredDate).getDay();
+                    const isSatBaptism = dayOfWeek === 6 && (appType.includes('baptism') || ref.startsWith('GRP') || ref.startsWith('IND'));
+                    return isSameWedding || isSatBaptism;
+                }
+                if (isIndividualBap) {
+                    return appType.includes('individual') || ref.startsWith('IND');
+                }
+                if (isGroupBap) {
+                    return appType.includes('group') || appType === 'baptism' || ref.startsWith('GRP');
+                }
+                return appType === normType;
+            });
+
+            // Sort strictly by createdAt ascending (First-Come, First-Served down to the millisecond)
+            competingApps.sort((a, b) => {
+                const timeA = new Date(a.createdAt || a.submittedAt || 0).getTime();
+                const timeB = new Date(b.createdAt || b.submittedAt || 0).getTime();
+                return timeA - timeB;
+            });
+
+            // Count how many competing bookings were created BEFORE this submission
+            const earlierBookings = competingApps.filter(app => {
+                const existingTime = new Date(app.createdAt || app.submittedAt || 0).getTime();
+                return existingTime <= new Date(currentCreatedAt).getTime();
+            });
+
+            const queuePosition = earlierBookings.length + 1;
+            const hasConflict = queuePosition > capacity;
+
+            return {
+                hasConflict,
+                position: queuePosition,
+                capacity,
+                earliestWinner: competingApps[0] || null
+            };
         }
 
-        async function parishionerDeleteApplication(id) {
-            if (!id) return;
 
-            const confirmDelete = confirm("Are you sure you want to cancel and delete this application? This action cannot be undone.");
-            if (!confirmDelete) return;
+        function showDoubleBookingConflictModal(appRecord) {
+            if (!appRecord) return;
+            activeConflictAppId = appRecord.id ?? null;
+
+            const detailsEl = document.getElementById('conflictModalDetails');
+            const reschedBtn = document.getElementById('conflictReschedNowBtn');
+            const dateDisplay = appRecord.preferredDate || appRecord.targetDate || 'TBD';
+            const timeDisplay = appRecord.confirmedTime || appRecord.preferredTime || '';
+
+            if (detailsEl) {
+                detailsEl.innerHTML = `
+      <strong>Reference ID:</strong> ${appRecord.referenceId || 'N/A'}<br>
+      <strong>Sacrament:</strong> ${appRecord.sacramentType || 'Ceremony'}<br>
+      <strong>Current Schedule:</strong> ${dateDisplay}${timeDisplay ? ` @ ${timeDisplay}` : ''}
+    `;
+            }
+
+            if (reschedBtn) {
+                reschedBtn.onclick = async () => {
+                    closeModal('scheduleConflictModal');
+                    if (appRecord.id != null && typeof openRescheduleRequestModal === 'function') {
+                        await openRescheduleRequestModal(appRecord.id);
+                    }
+                };
+            }
+
+            openModal('scheduleConflictModal');
+        }
+
+        // =========================================================
+        // UNIFIED BAPTISM SUBMISSION (WITH createdAt & FCFS CHECK)
+        // =========================================================
+        async function submitBaptismApplication() {
+            const rawType = (
+                document.getElementById('baptismTypeSelect')?.value ||
+                wizardState?.baptism?.data?.baptismType ||
+                wizardState?.baptism?.data?.scheduleType ||
+                wizardState?.baptism?.data?.baptismTypeSelect ||
+                'group'
+            ).toString().toLowerCase().trim();
+
+            const isIndividual = rawType.includes('individual');
+            const baptismLabel = isIndividual ? 'Individual Baptism' : 'Group Baptism';
+            const prefix = isIndividual ? 'IND' : 'GRP';
+            const randomNum = Math.floor(100000 + Math.random() * 900000);
+            const referenceId = `${prefix}-${new Date().getFullYear()}-${randomNum}`;
+            const createdTimestamp = new Date().toISOString();
 
             try {
-                const parsedId = isNaN(id) ? id : Number(id);
+                const uploadedDocs = [];
+                const missingDocs = [];
 
-                // Permanently delete the application from Dexie IndexedDB database
-                await db.applications.delete(parsedId);
+                const birthFile = document.getElementById('bapBirthCertFiles')?.files[0];
+                if (birthFile) uploadedDocs.push({ label: "Child's Birth Certificate", ...(await fileToBase64(birthFile)) });
+                else missingDocs.push("Child's Birth Certificate");
 
-                if (typeof showAlert === 'function') {
-                    showAlert('Your application has been successfully cancelled and deleted.', 'Deleted');
-                } else {
-                    alert('Your application has been successfully cancelled and deleted.');
+                const motherFile = document.getElementById('bapMotherFiles')?.files[0];
+                if (motherFile) uploadedDocs.push({ label: "Mother's Baptismal Certificate", ...(await fileToBase64(motherFile)) });
+                else missingDocs.push("Mother's Baptismal Certificate");
+
+                const fatherFile = document.getElementById('bapFatherFiles')?.files[0];
+                if (fatherFile) uploadedDocs.push({ label: "Father's Baptismal Certificate", ...(await fileToBase64(fatherFile)) });
+                else missingDocs.push("Father's Baptismal Certificate");
+
+                const preferredDate = wizardState.baptism.data.preferredDate || document.getElementById('bapSelectedDateInput')?.value || '';
+                const confirmedTime = wizardState.baptism.data.confirmedTime || document.getElementById('bapSelectedTimeInput')?.value || '';
+
+                // Check First-Come, First-Served conflict using createdAt
+                const conflictCheck = await evaluateSlotConflictFCFS({
+                    sacramentType: baptismLabel,
+                    preferredDate,
+                    confirmedTime,
+                    currentCreatedAt: createdTimestamp
+                });
+
+                let applicationStatus = missingDocs.length === 0 ? 'Pending' : 'To Follow-Up & Upload Lacking Documents';
+                let adminNotes = '';
+
+                if (conflictCheck.hasConflict) {
+                    applicationStatus = 'On Hold - Schedule Conflict';
+                    adminNotes = `Placed on hold due to double-booking conflict on ${preferredDate} (Queue #${conflictCheck.position}, First-Come First-Served). Parishioner prompted to reschedule.`;
                 }
 
-                // Refresh the user's dashboard application list
-                if (typeof loadUserApplications === 'function') {
-                    loadUserApplications();
-                } else {
-                    location.reload();
+                let activeUser = (typeof currentUser !== 'undefined') ? currentUser : null;
+                if (!activeUser) {
+                    try {
+                        activeUser = JSON.parse(localStorage.getItem('currentUser') || localStorage.getItem('loggedUser') || '{}');
+                    } catch (e) {
+                        activeUser = {};
+                    }
                 }
-            } catch (err) {
-                console.error("Failed to delete application from database:", err);
-                alert('An error occurred while trying to delete the application.');
+
+                const userId = activeUser.id || activeUser.userId || `user-${Date.now()}`;
+                const applicantEmail = wizardState.baptism.data.applicantEmail || activeUser.email || '';
+                const applicantName = `${wizardState.baptism.data.applicantFirstName || ''} ${wizardState.baptism.data.applicantLastName || ''}`.trim() || activeUser.fullName || 'Parishioner';
+
+                const applicationRecord = {
+                    referenceId: referenceId,
+                    userId: userId,
+                    applicantName: applicantName,
+                    applicantEmail: applicantEmail,
+                    sacramentType: baptismLabel,
+                    status: applicationStatus,
+                    preferredDate: preferredDate,
+                    confirmedTime: confirmedTime,
+                    details: {
+                        ...wizardState.baptism.data,
+                        baptismType: isIndividual ? 'individual' : 'group'
+                    },
+                    documents: uploadedDocs,
+                    missingDocuments: missingDocs,
+                    adminNotes: adminNotes,
+                    createdAt: createdTimestamp,
+                    submittedAt: createdTimestamp
+                };
+
+                let savedId = null;
+                if (typeof db !== 'undefined' && db.applications) {
+                    savedId = await db.applications.add(applicationRecord);
+                    applicationRecord.id = savedId;
+                }
+
+                if (typeof renderUserDashboard === 'function') {
+                    await renderUserDashboard();
+                }
+
+                document.getElementById('baptismWizardForm').reset();
+                wizardState.baptism.data = {};
+                wizardState.baptism.currentStep = 1;
+                closeWizardModal('baptismModal');
+
+                if (conflictCheck.hasConflict) {
+                    showDoubleBookingConflictModal(applicationRecord);
+                } else {
+                    document.getElementById('displayRefId').textContent = referenceId;
+                    openModal('confirmationModal');
+                }
+            } catch (error) {
+                console.error('Baptism submission error:', error);
+                showAlert('There was an error saving your baptism application. Please try again.');
             }
         }
+
+        // =========================================================
+        // UNIFIED WEDDING SUBMISSION (WITH createdAt & FCFS CHECK)
+        // =========================================================
+        async function submitWeddingApplication() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser')) || { id: 'guest', email: wizardState.wedding.data.applicantEmail };
+            const randomNum = Math.floor(100000 + Math.random() * 900000);
+            const referenceId = `WED-${new Date().getFullYear()}-${randomNum}`;
+            const createdTimestamp = new Date().toISOString();
+
+            try {
+                const uploadedDocs = [];
+                const missingDocs = [];
+
+                async function processFileField(elementId, labelName) {
+                    const fileInput = document.getElementById(elementId);
+                    if (fileInput && fileInput.files && fileInput.files.length > 0) {
+                        for (let f of fileInput.files) {
+                            uploadedDocs.push({ label: labelName, ...(await fileToBase64(f)) });
+                        }
+                    } else {
+                        missingDocs.push(labelName);
+                    }
+                }
+
+                await processFileField('wedGroomBirthCertFiles', "Groom's PSA Birth Certificate");
+                await processFileField('wedBrideBirthCertFiles', "Bride's PSA Birth Certificate");
+                await processFileField('wedCenomarFiles', 'CENOMAR');
+                await processFileField('wedGroomBaptismalFiles', "Groom's Baptismal Certificate");
+                await processFileField('wedBrideBaptismalFiles', "Bride's Baptismal Certificate");
+                await processFileField('wedGroomConfirmationFiles', "Groom's Confirmation Certificate");
+                await processFileField('wedBrideConfirmationFiles', "Bride's Confirmation Certificate");
+                await processFileField('wedLicenseFiles', 'Marriage License');
+
+                const hasGuestPriest = document.getElementById('hasGuestPriest')?.checked;
+                const gpFile = document.getElementById('guestPriestLicenseFiles')?.files[0];
+                if (hasGuestPriest) {
+                    if (gpFile) {
+                        uploadedDocs.push({ label: "Guest Priest License to Marry", ...(await fileToBase64(gpFile)) });
+                    } else {
+                        missingDocs.push("Guest Priest License to Marry");
+                    }
+                }
+
+                const preferredDate = wizardState.wedding.data.preferredDate || '';
+                const confirmedTime = wizardState.wedding.data.confirmedTime || '';
+
+                // Check First-Come, First-Served conflict using createdAt
+                const conflictCheck = await evaluateSlotConflictFCFS({
+                    sacramentType: 'wedding',
+                    preferredDate,
+                    confirmedTime,
+                    currentCreatedAt: createdTimestamp
+                });
+
+                let applicationStatus = missingDocs.length === 0 ? 'Pending' : 'To Follow-Up & Upload Lacking Documents';
+                let adminNotes = '';
+
+                if (conflictCheck.hasConflict) {
+                    applicationStatus = 'On Hold - Schedule Conflict';
+                    adminNotes = `Placed on hold due to double-booking conflict on ${preferredDate} (Queue #${conflictCheck.position}, First-Come First-Served). Parishioner prompted to reschedule.`;
+                }
+
+                const applicationRecord = {
+                    referenceId: referenceId,
+                    userId: currentUser.id,
+                    applicantName: `${wizardState.wedding.data.applicantFirstName || ''} ${wizardState.wedding.data.applicantLastName || ''}`.trim() || currentUser.fullName || 'Parishioner',
+                    applicantEmail: wizardState.wedding.data.applicantEmail || currentUser.email || '',
+                    sacramentType: 'wedding',
+                    status: applicationStatus,
+                    preferredDate: preferredDate,
+                    confirmedTime: confirmedTime,
+                    details: { ...wizardState.wedding.data, hasGuestPriest },
+                    documents: uploadedDocs,
+                    missingDocuments: missingDocs,
+                    adminNotes: adminNotes,
+                    createdAt: createdTimestamp,
+                    submittedAt: createdTimestamp
+                };
+
+                let savedId = null;
+                if (typeof db !== 'undefined' && db.applications) {
+                    savedId = await db.applications.add(applicationRecord);
+                    applicationRecord.id = savedId;
+                }
+
+                if (typeof renderUserDashboard === 'function') {
+                    await renderUserDashboard();
+                }
+
+                document.getElementById('weddingWizardForm').reset();
+                wizardState.wedding.data = {};
+                wizardState.wedding.currentStep = 1;
+                closeWizardModal('weddingModal');
+
+                if (conflictCheck.hasConflict) {
+                    showDoubleBookingConflictModal(applicationRecord);
+                } else {
+                    document.getElementById('displayRefId').textContent = referenceId;
+                    openModal('confirmationModal');
+                }
+            } catch (error) {
+                console.error('Wedding submission error:', error);
+                showAlert('There was an error saving your wedding application. Please try again.');
+            }
+        }
+        function getRecordSubmittedMs(app) {
+            const raw = app?.submittedAt ?? app?.createdAt;
+            if (raw == null || raw === '') return null;
+            if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null;
+            const ms = Date.parse(String(raw).trim());
+            return Number.isNaN(ms) ? null : ms;
+        }
+
+        function getRecordDateKey(app) {
+            const raw = app?.confirmedDate || app?.preferredDate || app?.targetDate || app?.details?.preferredDate || '';
+            const match = String(raw).trim().match(/^(\d{4}-\d{2}-\d{2})/);
+            return match ? match[1] : '';
+        }
+
+        async function evaluateSlotConflictFCFS({ sacramentType, preferredDate, confirmedTime, currentCreatedAt }) {
+            const targetDateKey = String(preferredDate || '').trim().match(/^(\d{4}-\d{2}-\d{2})/)?.[1] || '';
+            if (!targetDateKey || typeof db === 'undefined' || !db.applications) {
+                return { hasConflict: false, position: 1, capacity: 1 };
+            }
+
+            const normType = (sacramentType || '').toLowerCase();
+            const isWedding = normType.includes('wedding');
+            const isIndividualBap = normType.includes('individual');
+            const isGroupBap = normType.includes('group') || normType === 'baptism';
+            const capacity = isGroupBap ? 3 : 1;
+
+            const allApps = await db.applications.toArray();
+
+            const competingApps = allApps.filter(app => {
+                const st = (app.status || '').toLowerCase();
+                if (st === 'rejected' || st === 'cancelled' || st === 'on hold - schedule conflict' || app.archived) {
+                    return false;
+                }
+
+                if (getRecordDateKey(app) !== targetDateKey) return false;
+
+                const appType = (app.sacramentType || '').toLowerCase();
+                const ref = (app.referenceId || '').toUpperCase();
+
+                if (isWedding) {
+                    const isSameWedding = appType.includes('wedding') || ref.startsWith('WED');
+                    const [y, m, d] = targetDateKey.split('-').map(Number);
+                    const dayOfWeek = new Date(y, m - 1, d).getDay();
+                    const isSatBaptism = dayOfWeek === 6 && (appType.includes('baptism') || ref.startsWith('GRP') || ref.startsWith('IND'));
+                    return isSameWedding || isSatBaptism;
+                }
+                if (isIndividualBap) {
+                    return appType.includes('individual') || ref.startsWith('IND');
+                }
+                if (isGroupBap) {
+                    return appType.includes('group') || appType === 'baptism' || ref.startsWith('GRP');
+                }
+                return appType === normType;
+            });
+
+            if (competingApps.length === 0) {
+                return { hasConflict: false, position: 1, capacity, earliestWinner: null };
+            }
+
+            const currMs = (() => {
+                if (currentCreatedAt == null || currentCreatedAt === '') return null;
+                if (typeof currentCreatedAt === 'number') return Number.isFinite(currentCreatedAt) ? currentCreatedAt : null;
+                const ms = Date.parse(String(currentCreatedAt).trim());
+                return Number.isNaN(ms) ? null : ms;
+            })();
+
+            competingApps.sort((a, b) => {
+                const msA = getRecordSubmittedMs(a);
+                const msB = getRecordSubmittedMs(b);
+                if (msA === null && msB === null) return 0;
+                if (msA === null) return 1;
+                if (msB === null) return -1;
+                return msA - msB;
+            });
+
+            // If either timestamp is missing/unparseable, treat same target date as an earlier/conflicting booking;
+            // otherwise count bookings submitted at or before current submission time.
+            const earlierOrSameCount = competingApps.filter(app => {
+                const existMs = getRecordSubmittedMs(app);
+                if (currMs === null || existMs === null) return true;
+                return existMs <= currMs;
+            }).length;
+
+            const queuePosition = earlierOrSameCount + 1;
+            const hasConflict = queuePosition > capacity;
+
+            return {
+                hasConflict,
+                position: queuePosition,
+                capacity,
+                earliestWinner: competingApps[0] || null
+            };
+        }
+
+        async function openMainMenuRescheduleModal(event) {
+            if (event) event.preventDefault();
+
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser) {
+                openModal('authModal', event);
+                return;
+            }
+
+            const userApps = await db.applications
+                .where('userId')
+                .equals(currentUser.id)
+                .toArray();
+
+            const activeApp = userApps.find(app =>
+                !app.archived &&
+                !['Approved', 'Completed', 'Rejected', 'Cancelled'].includes(app.status)
+            ) || userApps[0];
+
+            if (!activeApp) {
+                showAlert('You do not have an active application to reschedule yet.', 'No Application Found');
+                return;
+            }
+
+            await openRescheduleRequestModal(activeApp.id);
+        }
+
+        let activeConflictAppId = null;
+
+        function getTargetDateOnly(app) {
+            const raw =
+                app?.preferredDate ||
+                app?.targetDate ||
+                app?.confirmedDate ||
+                app?.details?.preferredDate ||
+                '';
+            const match = String(raw).trim().match(/^(\d{4}-\d{2}-\d{2})/);
+            return match ? match[1] : '';
+        }
+        function clearDismissedConflictKeys() {
+            Object.keys(sessionStorage)
+                .filter((key) => key.startsWith("dismissed_conflict_"))
+                .forEach((key) => sessionStorage.removeItem(key));
+        }
+
+        async function checkParishionerScheduleConflicts() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+            if (!currentUser || typeof db === 'undefined' || !db.applications) return;
+
+            const allApps = await db.applications.toArray();
+            const inactiveStatuses = ['rejected', 'cancelled', 'completed'];
+
+            const activeApps = allApps.filter(app => {
+                const st = (app.status || '').toLowerCase().trim();
+                return !app.archived && !inactiveStatuses.includes(st);
+            });
+
+            // User's active applications
+            const userEmail = (currentUser.email || '').toLowerCase().trim();
+            const userApps = activeApps.filter(app =>
+                String(app.userId) === String(currentUser.id) ||
+                (userEmail && (app.applicantEmail || '').toLowerCase().trim() === userEmail)
+            );
+
+            // Find a user app whose target date (YYYY-MM-DD only, ignoring time) collides with another active app
+            let conflictedApp = null;
+            let conflictingPeer = null;
+
+            for (const app of userApps) {
+                if (sessionStorage.getItem(`dismissed_conflict_${app.id}`)) continue;
+
+                const targetDate = getTargetDateOnly(app);
+                if (!targetDate) continue;
+
+                const hasExplicitFlag =
+                    app.hasScheduleConflict === true ||
+                    app.status === 'Schedule Conflict' ||
+                    app.status === 'On Hold - Schedule Conflict';
+
+                const peerOnSameDate = activeApps.find(other => {
+                    if (other.id === app.id) return false;
+                    return getTargetDateOnly(other) === targetDate;
+                });
+
+                if (hasExplicitFlag || peerOnSameDate) {
+                    conflictedApp = app;
+                    conflictingPeer = peerOnSameDate || null;
+                    break;
+                }
+            }
+
+            if (!conflictedApp) return;
+
+            activeConflictAppId = conflictedApp.id;
+            const targetDate = getTargetDateOnly(conflictedApp) || 'TBD';
+
+            const detailsEl = document.getElementById('conflictModalDetails');
+            if (detailsEl) {
+                detailsEl.innerHTML = `
+            <strong>Reference ID:</strong> ${conflictedApp.referenceId || 'N/A'}<br>
+            <strong>Sacrament:</strong> ${conflictedApp.sacramentType || 'Ceremony'}<br>
+            <strong>Target Date:</strong> ${targetDate}
+            ${conflictingPeer ? `<br><strong>Conflicting With:</strong> ${conflictingPeer.referenceId || 'Another booking'} (${targetDate})` : ''}
+        `;
+            }
+
+            const reschedBtn = document.getElementById('conflictReschedNowBtn');
+            if (reschedBtn) {
+                reschedBtn.onclick = async () => {
+                    closeModal('scheduleConflictModal');
+                    await openRescheduleRequestModal(conflictedApp.id);
+                };
+            }
+
+            openModal('scheduleConflictModal');
+        }
+
+        function dismissScheduleConflictModal() {
+            if (activeConflictAppId !== null) {
+                sessionStorage.setItem(`dismissed_conflict_${activeConflictAppId}`, 'true');
+            }
+            closeModal('scheduleConflictModal');
+        }
+
+        function toScheduleLightRecord(app) {
+            return {
+                id: app.id,
+                referenceId: app.referenceId,
+                userId: app.userId,
+                applicantName: app.applicantName,
+                applicantEmail: app.applicantEmail,
+                sacramentType: app.sacramentType,
+                status: app.status,
+                preferredDate: app.preferredDate,
+                confirmedDate: app.confirmedDate,
+                targetDate: app.targetDate,
+                confirmedTime: app.confirmedTime,
+                wakeDays: app.wakeDays,
+                intermentDate: app.intermentDate,
+                archived: app.archived,
+                createdAt: app.createdAt,
+                submittedAt: app.submittedAt,
+                hasScheduleConflict: app.hasScheduleConflict,
+                details: app.details
+                    ? {
+                        preferredDate: app.details.preferredDate,
+                        intermentDate: app.details.intermentDate,
+                        wakeDays: app.details.wakeDays
+                    }
+                    : undefined
+            };
+        }
+
+        function showPageLoader(message = 'Loading parish portal...') {
+            const overlay = document.getElementById('pageLoadingOverlay');
+            const textEl = document.getElementById('pageLoadingText');
+            if (textEl) textEl.textContent = message;
+            if (overlay) overlay.classList.add('active');
+        }
+
+        function hidePageLoader() {
+            const overlay = document.getElementById('pageLoadingOverlay');
+            if (overlay) overlay.classList.remove('active');
+        }
+
+        function showDashboardLoader(message = 'Loading your applications...') {
+            const overlay = document.getElementById('dashboardLoadingOverlay');
+            const textEl = overlay?.querySelector('.app-loading-text');
+            if (textEl) textEl.textContent = message;
+            if (overlay) overlay.classList.add('active');
+        }
+
+        function hideDashboardLoader() {
+            const overlay = document.getElementById('dashboardLoadingOverlay');
+            if (overlay) overlay.classList.remove('active');
+        }
+
+        // Show full-page loader on refresh/navigation away as well
+        window.addEventListener('beforeunload', () => {
+            showPageLoader('Refreshing page...');
+        });
+
     </script>
 </body>
 
