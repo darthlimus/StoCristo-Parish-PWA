@@ -8,8 +8,10 @@
     <title>Santuario Del Sto. Cristo - Parish Portal</title>
     <link rel="stylesheet" href="style.css">
     <script src="dexie.js"></script>
-    <script src="/db.js"></script>
-
+    <script>
+        window.PARISH_API_URL = 'http://127.0.0.1:8000/api';
+    </script>
+    <script src="db.js"></script>
 
     <!-- PWA Manifest & Theme for Admin -->
     <link rel="manifest" href="./admin-manifest.json">

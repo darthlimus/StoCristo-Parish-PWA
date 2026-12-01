@@ -8,6 +8,9 @@
     <title>Santuario Del Sto. Cristo Parish - Online Sacramental Service</title>
     <link rel="stylesheet" href="style.css">
     <script src="dexie.js"></script>
+    <script>
+        window.PARISH_API_URL = 'http://127.0.0.1:8000/api';
+    </script>
     <script src="db.js"></script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -16,8 +19,6 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <style>
-        /* --- Global Centered Modal Fix --- */
-        /* --- Global Centered Modal Fix & Width Adjustment --- */
         .modal-overlay {
             display: none;
             position: fixed !important;
@@ -403,6 +404,46 @@
         input.flatpickr-input {
             background-color: #ffffff;
             cursor: pointer;
+        }
+
+        /* Green Login Success & Confirmation Styling */
+        .status-success-banner {
+            background: #ecfdf5;
+            border: 1px solid #10b981;
+            border-left: 4px solid #16a34a;
+            color: #065f46;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-box.alert-success #customAlertTitle {
+            color: #15803d !important;
+        }
+
+        .modal-box.alert-success .form-submit-btn {
+            background: #991b1b !important;
+            color: #ffffff !important;
+        }
+
+        .confirmation-ref-box {
+            background: #f0fdf4;
+            border: 1.5px solid #22c55e;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin: 14px 0 18px;
+        }
+
+        .confirmation-ref-id {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #15803d;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
         }
     </style>
 </head>
@@ -2188,18 +2229,32 @@
     </div>
 
 
-    <!-- 6. SUBMISSION CONFIRMATION MODAL -->
     <div id="confirmationModal" class="modal-overlay">
-        <div class="modal-box text-center">
-            <h3 style="color: #4a0e17; margin-bottom: 10px;">Request Submitted Successfully!</h3>
-            <p>Your tracking reference code is:</p>
-            <div style="font-size: 1.4rem; font-weight: bold; color: #d4af37; margin: 15px 0;" id="displayRefId">
-                BAP-00000</div>
-            <p style="font-size: 0.85rem; color: #666; margin-bottom: 20px;">
-                For demonstration only; no real parish records/documents were processed.
-            </p>
-            <button class="form-submit-btn" onclick="closeModal('confirmationModal')">Return to
-                Home</button>
+        <div class="modal-box text-center" style="max-width: 440px; border-top: 5px solid #16a34a;">
+            <div
+                style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #dcfce7; color: #15803d; font-size: 22px; font-weight: bold; margin: 0 auto 10px;">
+                ✓
+            </div>
+            <h3 style="color: #15803d; margin: 0 0 6px 0;">Request Submitted Successfully!</h3>
+            <p style="margin: 0; font-size: 13px; color: #475569;">Your application has been recorded. Keep your
+                reference code:</p>
+
+            <div class="confirmation-ref-box">
+                <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: #166534;">Reference ID
+                </div>
+                <div class="confirmation-ref-id" id="displayRefId">BAP-00000</div>
+            </div>
+
+            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                <button type="button" class="form-submit-btn" onclick="confirmAndOpenDashboard()"
+                    style="flex: 1; min-width: 150px; background: #16a34a; color: #ffffff; border: none; padding: 10px 16px; border-radius: 6px; font-weight: bold; cursor: pointer;">
+                    OK — View Application
+                </button>
+                <button type="button" onclick="closeModal('confirmationModal')"
+                    style="padding: 10px 14px; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 600; cursor: pointer;">
+                    Close
+                </button>
+            </div>
         </div>
     </div>
 
@@ -3763,7 +3818,7 @@
                 if (typeof showAlert === 'function') {
                     showAlert('Please enter both email and password.');
                 } else {
-                    alert('Please enter both email and password.');
+                    showAlert('Please enter both email and password.');
                 }
                 return;
             }
@@ -3789,7 +3844,7 @@
                     }
 
                     if (typeof showAlert === 'function') {
-                        showAlert(`Welcome back, ${user.fullName}!`, 'Successfully Signed In');
+                        showAlert(`Logged in successfully! Welcome back, ${user.fullName}.`, 'Login Successful', 'success');
                     } else {
                         alert(`Welcome back, ${user.fullName}!`);
                     }
@@ -3879,7 +3934,7 @@
                 }
 
                 if (typeof showAlert === 'function') {
-                    showAlert(`Account created successfully! Welcome, ${fullName}.`, 'Registration Complete');
+                    showAlert(`Logged in successfully! Welcome back, ${user.fullName}.`, 'Login Successful', 'success');
                 } else {
                     alert(`Account created successfully! Welcome, ${fullName}.`);
                 }
@@ -5208,23 +5263,38 @@
         });
 
         // Reusable Custom Alert Replacer
-        function showAlert(message, title = 'Parish Portal Notice') {
+        function showAlert(msg, title = 'Parish Portal Notice', type = 'info') {
+            const modal = document.getElementById('customAlertModal');
+            const box = modal ? modal.querySelector('.modal-box') : null;
             const titleEl = document.getElementById('customAlertTitle');
             const msgEl = document.getElementById('customAlertMessage');
 
-            if (titleEl) titleEl.textContent = title;
-            if (msgEl) msgEl.textContent = message;
-
-            if (typeof openModal === 'function') {
-                openModal('customAlertModal');
-            } else {
-                const modal = document.getElementById('customAlertModal');
-                if (modal) {
-                    modal.style.display = 'flex';
-                    modal.classList.add('active');
-                }
+            if (box) {
+                box.classList.remove('alert-success', 'alert-error');
+                if (type === 'success') box.classList.add('alert-success');
+                if (type === 'error') box.classList.add('alert-error');
             }
+
+            if (titleEl) {
+                titleEl.textContent = type === 'success' ? `✓ ${title}` : title;
+                titleEl.style.color = type === 'success' ? '#15803d' : (type === 'error' ? '#b91c1c' : '#4a0e17');
+            }
+
+            if (msgEl) msgEl.textContent = msg;
+            openModal('customAlertModal');
         }
+
+        async function confirmAndOpenDashboard() {
+            closeModal('confirmationModal');
+            if (typeof renderUserDashboard === 'function') {
+                await renderUserDashboard();
+            }
+            if (typeof filterParishionerServiceCards === 'function') {
+                filterParishionerServiceCards('active');
+            }
+            openModal('dashboardModal');
+        }
+
         async function requestNotificationPermission() {
             if ('Notification' in window && 'serviceWorker' in navigator) {
                 const permission = await Notification.requestPermission();

@@ -227,6 +227,7 @@ header {
     overflow-y: auto !important;
     box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25) !important;
     text-align: left !important;
+    box-sizing: border-box !important;
 }
 
 /* Specific sizing for compact confirmation/alert dialogs */
@@ -275,6 +276,7 @@ header {
     padding: 10px 12px;
     font-size: 0.95rem;
     width: 100%;
+    box-sizing: border-box;
 }
 
 .modal-box input:focus,
@@ -614,6 +616,7 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     justify-content: center;
     align-items: center;
     padding: 10px;
+    box-sizing: border-box;
 }
 
 .wizard-overlay.active {
@@ -631,6 +634,7 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     flex-direction: column;
     overflow: hidden;
     font-family: Helvetica, Arial, sans-serif;
+    box-sizing: border-box;
 }
 
 /* Sticky Top Header */
@@ -642,6 +646,7 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     padding: 16px 22px;
     z-index: 10;
     flex-shrink: 0;
+    box-sizing: border-box;
 }
 
 .wizard-header-top {
@@ -655,6 +660,7 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     margin: 0;
     font-size: 1.25rem;
     font-weight: bold;
+    word-break: break-word;
 }
 
 .wizard-close-btn {
@@ -670,6 +676,7 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 }
 
 .wizard-close-btn:hover {
@@ -682,6 +689,7 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    flex-wrap: wrap;
 }
 
 .wizard-step-item {
@@ -704,6 +712,7 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     align-items: center;
     justify-content: center;
     font-size: 12px;
+    flex-shrink: 0;
 }
 
 .wizard-step-item.active {
@@ -729,18 +738,23 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     flex: 1;
     height: 2px;
     background: rgba(255, 255, 255, 0.2);
+    min-width: 10px;
 }
 
 /* Scrollable Middle Body */
 .wizard-body {
     flex: 1;
     overflow-y: auto;
+    overflow-x: hidden;
     padding: 22px 26px;
     background: #f8fafc;
+    box-sizing: border-box;
 }
 
 .wizard-step-pane {
     display: none;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .wizard-step-pane.active {
@@ -760,6 +774,9 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     border-radius: 10px;
     padding: 18px;
     margin-bottom: 16px;
+    box-sizing: border-box;
+    word-break: break-word;
+    overflow-wrap: break-word;
 }
 
 .wizard-section-title {
@@ -769,22 +786,26 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     font-weight: bold;
     border-bottom: 1px solid #e2e8f0;
     padding-bottom: 8px;
+    word-break: break-word;
 }
 
 .wizard-grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
+    box-sizing: border-box;
 }
 
 .wizard-grid-3 {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
     gap: 14px;
+    box-sizing: border-box;
 }
 
 .wizard-field {
     margin-bottom: 14px;
+    box-sizing: border-box;
 }
 
 .wizard-field label {
@@ -793,6 +814,7 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     font-size: 13px;
     color: #1e293b;
     margin-bottom: 6px;
+    word-break: break-word;
 }
 
 .wizard-input,
@@ -827,6 +849,7 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     font-size: 12px;
     margin-top: 4px;
     font-weight: 500;
+    word-break: break-word;
 }
 
 .field-error-msg.visible {
@@ -838,6 +861,7 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
+    box-sizing: border-box;
 }
 
 .radio-card {
@@ -849,6 +873,8 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     align-items: flex-start;
     gap: 10px;
     background: #ffffff;
+    box-sizing: border-box;
+    word-break: break-word;
 }
 
 .radio-card input[type="radio"] {
@@ -856,6 +882,7 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     accent-color: #4a0e17;
     width: 16px;
     height: 16px;
+    flex-shrink: 0;
 }
 
 /* File Upload Box */
@@ -867,6 +894,9 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     background: #f8fafc;
     cursor: pointer;
     transition: border-color 0.2s;
+    box-sizing: border-box;
+    word-break: break-word;
+    overflow-wrap: break-word;
 }
 
 .doc-upload-box:hover {
@@ -883,6 +913,7 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     color: #16a34a;
     font-weight: bold;
     margin-top: 6px;
+    word-break: break-all;
 }
 
 /* Privacy Consent Box */
@@ -892,6 +923,9 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     border-radius: 8px;
     padding: 14px;
     margin-top: 16px;
+    box-sizing: border-box;
+    word-break: break-word;
+    overflow-wrap: break-word;
 }
 
 .privacy-consent-box label {
@@ -902,6 +936,8 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     color: #1e293b;
     cursor: pointer;
     line-height: 1.4;
+    word-break: break-word;
+    overflow-wrap: break-word;
 }
 
 .privacy-consent-box input[type="checkbox"] {
@@ -924,6 +960,7 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     align-items: center;
     z-index: 10;
     flex-shrink: 0;
+    box-sizing: border-box;
 }
 
 .btn-wizard-back {
@@ -971,6 +1008,7 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     }
     .wizard-step-item.active .wizard-step-label {
         display: inline;
+        word-break: break-word;
     }
     .wizard-body {
         padding: 16px;
@@ -991,4 +1029,159 @@ button, .btn, .card-action, .close-btn, .status-select, .refresh-btn, .toggle-bt
     opacity: 0.6;
     cursor: not-allowed;
     box-shadow: none;
+}
+/* Fix Data Privacy container and text wrapping */
+.privacy-consent-box,
+.terms-box,
+.data-privacy-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex: 1 1 100% !important;
+    box-sizing: border-box !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+}
+
+/* Ensure the label and text inside the consent box wrap properly */
+.privacy-consent-box label,
+.privacy-consent-box span,
+.privacy-consent-box p {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    width: 100% !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+}
+
+/* ==========================================================================
+   CALENDAR HEADER & 7-COLUMN GRID FIX ON SMALL DEVICES
+   ========================================================================== */
+
+/* Keep calendar month navigation horizontal with arrows flanking the month label */
+.wizard-step-pane.active .calendar-header,
+.wizard-step-pane.active [id*="MonthYearLabel"],
+.wizard-step-pane.active [id*="bapCalendarGrid"] {
+    box-sizing: border-box !important;
+}
+
+/* Force calendar navigation bar (< Month >) to stay in a single horizontal row */
+.wizard-step-pane.active div:has(> #bapMonthYearLabel),
+.wizard-step-pane.active div:has(> button[onclick*="changeBapCalMonth"]),
+.wizard-step-pane.active div:has(> #wedMonthYearLabel),
+.wizard-step-pane.active div:has(> #funMonthYearLabel) {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    gap: 8px !important;
+}
+
+/* Keep the < and > buttons compact instead of stretching full width */
+.wizard-step-pane.active button[onclick*="CalMonth"],
+.wizard-step-pane.active button[onclick*="CalendarMonth"] {
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 !important;
+    flex: 0 0 34px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* Center the Month/Year title cleanly between the two arrows */
+#bapMonthYearLabel,
+#wedMonthYearLabel,
+#funMonthYearLabel {
+    flex: 1 1 auto !important;
+    text-align: center !important;
+    font-size: 15px !important;
+    white-space: nowrap !important;
+}
+
+/* Preserve the 7-column layout for Sun-Sat headers and calendar date cells */
+#bapCalendarGrid,
+#wedCalendarGrid,
+#funCalendarGrid,
+.wizard-step-pane.active div[style*="repeat(7, 1fr)"] {
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    width: 100% !important;
+}
+
+/* Keep calendar day cells compact so numbers and badges fit on 320px screens */
+@media (max-width: 480px) {
+    #bapCalendarGrid > div,
+    #wedCalendarGrid > div,
+    #funCalendarGrid > div {
+        padding: 4px 1px !important;
+        min-height: 40px !important;
+        font-size: 11px !important;
+    }
+
+    #bapCalendarGrid > div span,
+    #wedCalendarGrid > div span,
+    #funCalendarGrid > div span {
+        font-size: 8px !important;
+        line-height: 1.1 !important;
+        word-break: break-word !important;
+    }
+}/* ==========================================================================
+   CLEAN & READABLE DATA PRIVACY CONSENT BOX
+   ========================================================================== */
+.privacy-consent-box {
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    padding: 16px !important;
+    margin-top: 16px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+/* Use a clean vertical stacking layout for mobile readability */
+.privacy-consent-box label {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    cursor: pointer !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.privacy-consent-box input[type="checkbox"] {
+    width: 18px !important;
+    height: 18px !important;
+    margin-top: 2px !important;
+    accent-color: #4a0e17 !important;
+    flex-shrink: 0 !important;
+}
+
+/* Stack the title on top and format the description paragraph cleanly */
+.privacy-consent-box .privacy-title,
+.privacy-consent-box strong {
+    display: block !important;
+    font-weight: bold !important;
+    color: #991b1b !important;
+    font-size: 13px !important;
+    margin-bottom: 4px !important;
+}
+
+.privacy-consent-box .privacy-text,
+.privacy-consent-box span,
+.privacy-consent-box p {
+    display: block !important;
+    font-weight: normal !important;
+    font-size: 12px !important;
+    color: #334155 !important;
+    line-height: 1.5 !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
 }
