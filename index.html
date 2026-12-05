@@ -12,6 +12,7 @@
         window.PARISH_API_URL = 'http://127.0.0.1:8000/api';
     </script>
     <script src="db.js"></script>
+    <script src="./offline-sync.js"></script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <link rel="manifest" href="./manifest.json">
@@ -19,6 +20,12 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <style>
+        .calendar-disabled {
+            opacity: 0.5;
+            pointer-events: none;
+            filter: grayscale(0.4);
+        }
+
         .modal-overlay {
             display: none;
             position: fixed !important;
@@ -426,13 +433,13 @@
         }
 
         .modal-box.alert-success .form-submit-btn {
-            background: #991b1b !important;
+            background: #15803d !important;
             color: #ffffff !important;
         }
 
         .confirmation-ref-box {
             background: #f0fdf4;
-            border: 1.5px solid #22c55e;
+            border: 1.5px solid #991b1b;
             border-radius: 8px;
             padding: 12px 16px;
             margin: 14px 0 18px;
@@ -464,6 +471,10 @@
                 stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 21a8 8 0 0 0-16 0" />
                 <circle cx="12" cy="8" r="4" />
+            </symbol>
+            <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5" />
             </symbol>
             <symbol id="icon-rings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                 stroke-linecap="round" stroke-linejoin="round">
@@ -966,6 +977,9 @@
                                 style="background: #e7f3ff; border-left: 4px solid #1877f2; padding: 10px; font-size: 12px; color: #1c1e21; margin-bottom: 14px; border-radius: 4px;">
                                 <strong>Mandatory Baptism Seminar:</strong> Held at San Lorenzo Hall or Catalina Hall
                                 every Saturday at 4:30 PM.
+                            </div>
+                            <div id="offlineCalendarNotice"
+                                style="display: none; margin-bottom: 10px; padding: 10px 12px; border-radius: 6px; background: #fef3c7; color: #92400e; font-size: 0.9rem;">
                             </div>
 
                             <!-- Calendar Container -->
@@ -1490,6 +1504,9 @@
                                 Time slots: <strong>10:30 AM</strong> and <strong>3:00 PM</strong> (Strictly 1 wedding
                                 per day).
                             </div>
+                            <div id="offlineCalendarNotice"
+                                style="display: none; margin-bottom: 10px; padding: 10px 12px; border-radius: 6px; background: #fef3c7; color: #92400e; font-size: 0.9rem;">
+                            </div>
 
                             <!-- Calendar Container -->
                             <div class="fb-calendar-container"
@@ -1736,221 +1753,6 @@
 
         </div>
     </div>
-
-    <!-- 
-     3. FUNERAL / RESURRECTION CHAPEL WIZARD MODAL (2 STEPS)
-
-    <div class="wizard-overlay" id="funeralModal">
-        <div class="wizard-modal">
-
-            <div class="wizard-header">
-                <div class="wizard-header-top">
-                    <h2>Resurrection Chapel Wake &amp; Vigil Request</h2>
-                    <button type="button" class="wizard-close-btn"
-                        onclick="closeWizardModal('funeralModal')">&times;</button>
-                </div>
-                <div class="wizard-progress" id="funeralProgress">
-                    <div class="wizard-step-item active" data-step="1">
-                        <span class="wizard-step-dot">1</span>
-                        <span class="wizard-step-label">Step 1: Chapel Availability &amp; Schedule</span>
-                    </div>
-                    <div class="wizard-progress-line"></div>
-                    <div class="wizard-step-item" data-step="2">
-                        <span class="wizard-step-dot">2</span>
-                        <span class="wizard-step-label">Step 2: Applicant &amp; Deceased Details</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="wizard-body">
-                <form id="funeralWizardForm" novalidate>
-
-                    <div class="wizard-step-pane active" data-step="1">
-                        <div class="wizard-card">
-                            <h3 class="wizard-section-title">Chapel Availability &amp; Wake Schedule</h3>
-
-                            <div
-                                style="background: #e7f3ff; border-left: 4px solid #1877f2; padding: 10px; font-size: 12px; color: #1c1e21; margin-bottom: 14px; border-radius: 4px;">
-                                <strong><svg class="ui-icon" aria-hidden="true" focusable="false">
-                                        <use href="#icon-flame"></use>
-                                    </svg> Resurrection Chapel Availability:</strong><br>
-                                Check the calendar below to see if the chapel is available (<span
-                                    style="color:#10b981; font-weight:bold;">Green</span>) or occupied (<span
-                                    style="color:#ef4444; font-weight:bold;">Red</span>). Click <strong>Today's
-                                    Date</strong> to start the wake, then select your <strong>Interment Date</strong>
-                                (Max 7 days).
-                            </div>
-
-                            <div
-                                style="background: #f8f9fa; border: 1px solid #e2e8f0; padding: 12px; border-radius: 6px; margin-bottom: 14px;">
-                                <div
-                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                                    <label
-                                        style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; margin-bottom: 0;">
-                                        <input type="checkbox" id="chapelAirconCheck" name="includeAircon"
-                                            onchange="updateFuneralSpanCalculation()">
-                                        <strong>Include Air Conditioning</strong> (₱6,000/day vs ₱2,000 standard)
-                                    </label>
-                                </div>
-                                <div id="funeralFeeNotice" style="font-size: 12px; color: #333; font-weight: bold;">
-                                    Please select your wake start and interment dates from the calendar below.
-                                </div>
-                            </div>
-
-                            <div class="fb-calendar-container"
-                                style="background: #ffffff; border: 1px solid #ccd0d5; border-radius: 8px; padding: 14px; font-family: Helvetica, Arial, sans-serif;">
-
-                                <div
-                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                                    <h4 id="funeralMonthYearLabel"
-                                        style="margin: 0; color: #1c1e21; font-size: 1rem; font-weight: bold;">Month
-                                        Year</h4>
-                                    <div style="display: flex; gap: 6px;">
-                                        <button type="button" onclick="changeFuneralCalendarMonth(-1)"
-                                            style="background: #e4e6eb; border: none; border-radius: 50%; width: 28px; height: 28px; cursor: pointer; font-weight: bold;">&lt;</button>
-                                        <button type="button" onclick="changeFuneralCalendarMonth(1)"
-                                            style="background: #e4e6eb; border: none; border-radius: 50%; width: 28px; height: 28px; cursor: pointer; font-weight: bold;">&gt;</button>
-                                    </div>
-                                </div>
-
-                                <div
-                                    style="display: flex; gap: 14px; font-size: 11px; color: #475569; margin-bottom: 10px; flex-wrap: wrap;">
-                                    <span><span
-                                            style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#10b981; margin-right:4px;"></span>Available
-                                        Today</span>
-                                    <span><span
-                                            style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#ef4444; margin-right:4px;"></span>Occupied</span>
-                                    <span><span
-                                            style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#1877f2; margin-right:4px;"></span>Selectable
-                                        Span</span>
-                                </div>
-
-                                <div
-                                    style="display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-weight: bold; font-size: 11px; color: #606770; margin-bottom: 6px;">
-                                    <div>Sun</div>
-                                    <div>Mon</div>
-                                    <div>Tue</div>
-                                    <div>Wed</div>
-                                    <div>Thu</div>
-                                    <div>Fri</div>
-                                    <div>Sat</div>
-                                </div>
-
-                                <div id="funeralCalendarGrid"
-                                    style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; margin-bottom: 10px;">
-                                </div>
-
-                                <div id="funeralTimeslotPanel"
-                                    style="border-top: 1px solid #e4e6eb; padding-top: 10px; display: none; font-size: 13px;">
-                                    <div id="funeralSelectedDateHeader"
-                                        style="font-weight: bold; color: #1c1e21; margin-bottom: 4px;"></div>
-                                    <div id="funeralSummaryBox" style="color: #555;"></div>
-                                </div>
-
-                                <input type="hidden" id="funeralSelectedDateInput" name="preferredDate" required>
-                                <input type="hidden" id="intermentDateInput" name="intermentDate" required>
-                                <input type="hidden" id="wakeDaysInput" name="wakeDays" value="1">
-                                <input type="hidden" id="funeralSelectedTimeInput" name="confirmedTime"
-                                    value="08:00 - 17:00">
-                                <input type="hidden" id="funeralCalculatedFeeInput" name="totalFee" value="2000">
-                                <div class="field-error-msg" id="funeralScheduleError">Please select both the wake start
-                                    date (today) and your target interment date before proceeding.</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="wizard-step-pane" data-step="2">
-
-                        <div class="wizard-card">
-                            <h3 class="wizard-section-title">Applicant's Information</h3>
-                            <div class="wizard-grid-3">
-                                <div class="wizard-field" style="margin-bottom:0;">
-                                    <label for="funApplicantFirstName">First Name </label>
-                                    <input type="text" id="funApplicantFirstName" name="applicantFirstName"
-                                        class="wizard-input" required>
-                                    <div class="field-error-msg">First name is required.</div>
-                                </div>
-                                <div class="wizard-field" style="margin-bottom:0;">
-                                    <label for="funApplicantLastName">Last Name </label>
-                                    <input type="text" id="funApplicantLastName" name="applicantLastName"
-                                        class="wizard-input" required>
-                                    <div class="field-error-msg">Last name is required.</div>
-                                </div>
-                                <div class="wizard-field" style="margin-bottom:0;">
-                                    <label for="funApplicantEmail">Email Address </label>
-                                    <input type="email" id="funApplicantEmail" name="applicantEmail"
-                                        class="wizard-input" required>
-                                    <div class="field-error-msg">Valid email is required.</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="wizard-card">
-                            <h3 class="wizard-section-title">Deceased's Information</h3>
-                            <div class="wizard-grid-3" style="margin-bottom: 14px;">
-                                <div class="wizard-field" style="margin-bottom:0;">
-                                    <label for="deceasedFirstName">First Name </label>
-                                    <input type="text" id="deceasedFirstName" name="deceasedFirstName"
-                                        class="wizard-input" required>
-                                    <div class="field-error-msg">Deceased's first name is required.</div>
-                                </div>
-                                <div class="wizard-field" style="margin-bottom:0;">
-                                    <label for="deceasedMiddleInitial">M.I.</label>
-                                    <input type="text" id="deceasedMiddleInitial" name="deceasedMiddleInitial"
-                                        maxlength="3" class="wizard-input">
-                                </div>
-                                <div class="wizard-field" style="margin-bottom:0;">
-                                    <label for="deceasedLastName">Last Name </label>
-                                    <input type="text" id="deceasedLastName" name="deceasedLastName"
-                                        class="wizard-input" required>
-                                    <div class="field-error-msg">Deceased's last name is required.</div>
-                                </div>
-                            </div>
-                            <div class="wizard-grid-2" style="margin-bottom: 0;">
-                                <div class="wizard-field" style="margin-bottom:0;">
-                                    <label for="deceasedAge">Age of Death </label>
-                                    <input type="number" id="deceasedAge" name="age" min="0" class="wizard-input"
-                                        required>
-                                    <div class="field-error-msg">Age of death is required.</div>
-                                </div>
-                                <div class="wizard-field" style="margin-bottom:0;">
-                                    <label for="funPhone">Contact Phone Number </label>
-                                    <input type="tel" id="funPhone" name="phone" class="wizard-input" required>
-                                    <div class="field-error-msg">Contact number is required.</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="wizard-card">
-                            <div class="privacy-consent-box" style="margin-top: 0;">
-                                <label>
-                                    <input type="checkbox" id="funeralPrivacyConsentCheck" required>
-                                    <span><strong>Data Privacy Consent:</strong> I hereby authorize Santuario Del Sto.
-                                        Cristo Parish to collect, process, and store my personal data provided in this
-                                        form in compliance with the <strong>Philippine Data Privacy Act
-                                            (RA 10173)</strong>.</span>
-                                </label>
-                                <div class="field-error-msg" id="funeralPrivacyError" style="margin-left: 28px;">You
-                                    must
-                                    agree to the Data Privacy Act before submitting.</div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                </form>
-            </div>
-
-            <div class="wizard-footer">
-                <button type="button" class="btn-wizard-back" id="funeralBackBtn" onclick="prevWizardStep('funeral')"
-                    style="visibility: hidden;">Back</button>
-                <button type="button" class="btn-wizard-next" id="funeralNextBtn"
-                    onclick="nextWizardStep('funeral')">Next</button>
-            </div>
-
-        </div>
-    </div>                 ========================================================= -->
-
 
     <!-- =========================================================
      3. FUNERAL / RESURRECTION CHAPEL MODAL (CALENDAR + CONTACT INFO)
@@ -2230,28 +2032,39 @@
 
 
     <div id="confirmationModal" class="modal-overlay">
-        <div class="modal-box text-center" style="max-width: 440px; border-top: 5px solid #16a34a;">
-            <div
-                style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #dcfce7; color: #15803d; font-size: 22px; font-weight: bold; margin: 0 auto 10px;">
-                ✓
-            </div>
-            <h3 style="color: #15803d; margin: 0 0 6px 0;">Request Submitted Successfully!</h3>
-            <p style="margin: 0; font-size: 13px; color: #475569;">Your application has been recorded. Keep your
-                reference code:</p>
+        <div class="modal-box"
+            style="max-width: 440px; border-top: 5px solid #16a34a; text-align: center; padding: 24px;">
+            <h3
+                style="color: #15803d; border-bottom: none; padding-bottom: 0; margin: 0 0 8px 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.25rem;">
+                <svg class="ui-icon" aria-hidden="true" focusable="false">
+                    <use href="#icon-check"></use>
+                </svg>
+                Request Submitted!
+            </h3>
 
-            <div class="confirmation-ref-box">
-                <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: #166534;">Reference ID
+            <p style="margin: 0; font-size: 13.5px; color: #475569; line-height: 1.5;">
+                Thank you! Your application has been received. Please save your reference number to track your request:
+            </p>
+
+            <div
+                style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 10px; padding: 14px 16px; margin: 16px 0 20px;">
+                <div
+                    style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #166534; font-weight: 700;">
+                    Reference ID
                 </div>
-                <div class="confirmation-ref-id" id="displayRefId">BAP-00000</div>
+                <div style="font-size: 1.5rem; font-weight: 800; color: #14532d; letter-spacing: 1px; margin-top: 4px;"
+                    id="displayRefId">
+                    BAP-00000
+                </div>
             </div>
 
             <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-                <button type="button" class="form-submit-btn" onclick="confirmAndOpenDashboard()"
-                    style="flex: 1; min-width: 150px; background: #16a34a; color: #ffffff; border: none; padding: 10px 16px; border-radius: 6px; font-weight: bold; cursor: pointer;">
-                    OK — View Application
+                <button type="button" onclick="confirmAndOpenDashboard()"
+                    style="flex: 1; min-width: 170px; background: #16a34a; color: #ffffff; border: none; padding: 11px 16px; border-radius: 8px; font-weight: 700; cursor: pointer;">
+                    View My Application
                 </button>
                 <button type="button" onclick="closeModal('confirmationModal')"
-                    style="padding: 10px 14px; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 600; cursor: pointer;">
+                    style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 11px 18px; border-radius: 8px; font-weight: 600; cursor: pointer;">
                     Close
                 </button>
             </div>
@@ -2354,14 +2167,18 @@
 
     <!-- DEDICATED CUSTOM ALERT MODAL -->
     <div id="customAlertModal" class="modal-overlay" style="z-index: 999999;">
-        <div class="modal-box text-center" style="max-width: 420px; padding: 24px;">
-            <h3 id="customAlertTitle" style="color: #4a0e17; margin-top: 0; margin-bottom: 12px; font-size: 1.25rem;">
-                Notification</h3>
+        <div class="modal-box text-center" style="max-width: 420px; padding: 24px; text-align: center !important;">
+            <div id="customAlertIcon"
+                style="display: flex; justify-content: center; align-items: center; margin: 0 auto 10px;"></div>
+            <h3 id="customAlertTitle"
+                style="color: #4a0e17; margin: 0 0 10px 0; font-size: 1.25rem; border-bottom: none !important; padding-bottom: 0 !important;">
+                Notification
+            </h3>
             <p id="customAlertMessage"
-                style="color: #333; font-size: 0.95rem; line-height: 1.5; margin-bottom: 20px; white-space: pre-line;">
+                style="color: #333; font-size: 0.95rem; line-height: 1.5; margin: 0 auto 20px auto; white-space: pre-line; text-align: center !important;">
             </p>
             <button class="form-submit-btn" onclick="closeModal('customAlertModal')"
-                style="width: 100%; padding: 10px; font-weight: bold;">OK</button>
+                style="width: 100%; padding: 10px; font-weight: bold; border-radius: 6px;">OK</button>
         </div>
     </div>
 
@@ -2519,6 +2336,99 @@
 
 
     <script>
+        function isDobOrBirthInput(el) {
+            if (!el) return false;
+            const id = (el.id || '').toLowerCase();
+            const name = (el.name || '').toLowerCase();
+            const type = (el.type || '').toLowerCase();
+            return type === 'date' || id.includes('dob') || id.includes('birth') || name.includes('dob') || name.includes('birth');
+        }
+
+        function updateOfflineUI() {
+            const isOnline = navigator.onLine;
+            const calendarEls = document.querySelectorAll(
+                '#bapCalendarGrid, #weddingCalendarGrid, #funeralCalendarGrid, #reschedCalendarGrid, .fb-calendar-container'
+            );
+            const offlineNoticeEls = document.querySelectorAll('.offline-calendar-notice');
+
+            calendarEls.forEach((el) => {
+                el.classList.toggle('calendar-disabled', !isOnline);
+                el.setAttribute('aria-disabled', String(!isOnline));
+                el.querySelectorAll('button, input, select').forEach((ctrl) => {
+                    if (isDobOrBirthInput(ctrl)) {
+                        ctrl.disabled = false;
+                        return;
+                    }
+                    ctrl.disabled = !isOnline;
+                });
+            });
+
+            document.querySelectorAll('input[type="date"], [id*="dob" i], [name*="dob" i], [id*="birth" i], [name*="birth" i]').forEach((input) => {
+                input.disabled = false;
+                input.removeAttribute('aria-disabled');
+                const fpAlt = input.parentElement?.querySelector('.flatpickr-input.form-control, input.flatpickr-input');
+                if (fpAlt) fpAlt.disabled = false;
+            });
+
+            offlineNoticeEls.forEach((notice) => {
+                notice.style.display = isOnline ? 'none' : 'block';
+                notice.textContent =
+                    'Offline mode: Live schedule calendar is paused. You can still enter birthdates and save your form details locally.';
+            });
+        }
+
+        window.addEventListener('online', () => {
+            updateOfflineUI();
+            flushSyncQueue();
+        });
+        window.addEventListener('offline', updateOfflineUI);
+        window.addEventListener('load', updateOfflineUI);
+
+        function isOfflineCalendarTarget(target) {
+            if (!target || typeof target.closest !== 'function') return false;
+            return Boolean(
+                target.closest(
+                    '#bapCalendarGrid, #weddingCalendarGrid, #funeralCalendarGrid, #reschedCalendarGrid, .fb-calendar-container'
+                )
+            );
+        }
+        function isDobTarget(target) {
+            if (!target || typeof target.closest !== 'function') return false;
+            const input = target.closest('input[type="date"], [id*="dob" i], [name*="dob" i], [id*="birth" i], [name*="birth" i]');
+            if (input) return true;
+            const altInput = target.closest('.flatpickr-input');
+            if (altInput && altInput._flatpickr && isDobOrBirthInput(altInput._flatpickr.element)) {
+                return true;
+            }
+            const calPopup = target.closest('.flatpickr-calendar');
+            if (calPopup && calPopup._flatpickr && isDobOrBirthInput(calPopup._flatpickr.element)) {
+                return true;
+            }
+            return false;
+        }
+
+        document.addEventListener('click', (event) => {
+            if (isDobTarget(event.target)) return;
+            if (!navigator.onLine && isOfflineCalendarTarget(event.target)) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+        }, true);
+
+        document.addEventListener('mousedown', (event) => {
+            if (!navigator.onLine && isOfflineCalendarTarget(event.target)) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+        }, true);
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                    console.error('SW registration failed:', err);
+                });
+            });
+        }
         // Global State & Calendar Variables
         let currentCalDate = new Date();
         let selectedDateStr = '';
@@ -2540,11 +2450,11 @@
         document.addEventListener('DOMContentLoaded', () => {
             // 1. Apply to all standard date inputs across your modals/forms
             flatpickr('input[type="date"]', {
-                altInput: true,          // Shows a friendly readable date to the user (e.g., "Nov 28, 2026")
-                altFormat: 'M j, Y',     // User-facing format
-                dateFormat: 'Y-m-d',     // Actual value kept in the input for Dexie/JS
-                disableMobile: true,     // Forces the custom parish theme even on Android/iOS instead of native wheels
-                allowInput: false,
+                altInput: true,
+                altFormat: 'M j, Y',
+                dateFormat: 'Y-m-d',
+                disableMobile: true,
+                allowInput: true,
                 onChange: function (selectedDates, dateStr, instance) {
                     // Optional: Automatically update an adjacent Age input if this is a birthdate field
                     if (instance.element.id.toLowerCase().includes('birth') && selectedDates[0]) {
@@ -5273,14 +5183,57 @@
                 box.classList.remove('alert-success', 'alert-error');
                 if (type === 'success') box.classList.add('alert-success');
                 if (type === 'error') box.classList.add('alert-error');
+
+                let iconWrap = box.querySelector('#customAlertIcon');
+                if (!iconWrap && titleEl) {
+                    iconWrap = document.createElement('div');
+                    iconWrap.id = 'customAlertIcon';
+                    titleEl.parentNode.insertBefore(iconWrap, titleEl);
+                }
+
+                if (iconWrap) {
+                    iconWrap.style.cssText = 'display: flex; justify-content: center; align-items: center; margin: 0 auto 10px;';
+
+                    const styles = {
+                        success: {
+                            bg: '#dcfce7',
+                            color: '#15803d',
+                            svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`
+                        },
+                        error: {
+                            bg: '#fee2e2',
+                            color: '#b91c1c',
+                            svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
+                        },
+                        info: {
+                            bg: '#f1f5f9',
+                            color: '#4a0e17',
+                            svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`
+                        }
+                    };
+
+                    const s = styles[type] || styles.info;
+                    iconWrap.innerHTML = `
+                <span style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: ${s.bg}; color: ${s.color};">
+                    ${s.svg}
+                </span>
+            `;
+                }
             }
 
             if (titleEl) {
-                titleEl.textContent = type === 'success' ? `✓ ${title}` : title;
+                titleEl.textContent = title;
                 titleEl.style.color = type === 'success' ? '#15803d' : (type === 'error' ? '#b91c1c' : '#4a0e17');
+                titleEl.style.borderBottom = 'none';
+                titleEl.style.paddingBottom = '0';
+                titleEl.style.textAlign = 'center';
             }
 
-            if (msgEl) msgEl.textContent = msg;
+            if (msgEl) {
+                msgEl.textContent = msg;
+                msgEl.style.textAlign = 'center';
+            }
+
             openModal('customAlertModal');
         }
 
