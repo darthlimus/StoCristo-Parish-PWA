@@ -458,6 +458,11 @@
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
 <body>
+    <div id="globalOfflineBanner"
+        style="display: none; background: #fef3c7; color: #92400e; border-bottom: 1px solid #f59e0b; padding: 8px 14px; font-size: 12.5px; font-weight: 600; text-align: center;">
+        You are currently offline — form drafts are saved locally, while live calendars, uploads, and server sync
+        require a connection.
+    </div>
 
     <!-- FULL-PAGE REFRESH / INITIAL LOAD OVERLAY -->
     <div id="pageLoadingOverlay" class="app-loading-overlay active" aria-live="polite" aria-busy="true">
@@ -766,6 +771,7 @@
      BAPTISM APPLICATION WIZARD MODAL (3 STEPS)
      ========================================================= -->
     <div class="wizard-overlay" id="baptismModal">
+
         <div class="wizard-modal">
 
             <!-- Sticky Top Header -->
@@ -774,6 +780,11 @@
                     <h2>Baptism Application</h2>
                     <button type="button" class="wizard-close-btn"
                         onclick="closeWizardModal('baptismModal')">&times;</button>
+                </div>
+                <div class="offline-capability-notice"
+                    style="display: none; background: #fef3c7; border: 1px solid #f59e0b; border-left: 4px solid #d97706; color: #92400e; padding: 10px 14px; border-radius: 6px; font-size: 12.5px; line-height: 1.5; margin: 10px 0;">
+                    <strong>Offline Mode:</strong> Your form details can still be filled out and saved locally. Live
+                    calendar booking and document uploads will be available once you're back online.
                 </div>
                 <!-- Progress Indicator -->
                 <div class="wizard-progress" id="baptismProgress">
@@ -1111,11 +1122,18 @@
             </div>
 
             <!-- Sticky Bottom Footer -->
+            <!-- Inside #baptismModal .wizard-footer -->
             <div class="wizard-footer">
                 <button type="button" class="btn-wizard-back" id="bapBackBtn" onclick="prevWizardStep('baptism')"
                     style="visibility: hidden;">Back</button>
-                <button type="button" class="btn-wizard-next" id="bapNextBtn"
-                    onclick="nextWizardStep('baptism')">Next</button>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <button type="button" id="bapSaveDraftBtn" onclick="handleOfflineDraftSave('baptism')"
+                        style="display: none; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 10px 14px; border-radius: 6px; font-weight: bold; cursor: pointer;">
+                        Save Draft
+                    </button>
+                    <button type="button" class="btn-wizard-next" id="bapNextBtn"
+                        onclick="nextWizardStep('baptism')">Next</button>
+                </div>
             </div>
 
         </div>
@@ -1160,6 +1178,11 @@
                         <span class="wizard-step-dot">5</span>
                         <span class="wizard-step-label">Step 5: Documents</span>
                     </div>
+                </div>
+                <div class="offline-capability-notice"
+                    style="display: none; background: #fef3c7; border: 1px solid #f59e0b; border-left: 4px solid #d97706; color: #92400e; padding: 10px 14px; border-radius: 6px; font-size: 12.5px; line-height: 1.5; margin: 10px 0;">
+                    <strong>Offline Mode:</strong> Your form details can still be filled out and saved locally. Live
+                    calendar booking and document uploads will be available once you're back online.
                 </div>
             </div>
 
@@ -1744,11 +1767,18 @@
             </div>
 
             <!-- Sticky Bottom Footer -->
+            <!-- Inside #weddingModal .wizard-footer -->
             <div class="wizard-footer">
                 <button type="button" class="btn-wizard-back" id="weddingBackBtn" onclick="prevWizardStep('wedding')"
                     style="visibility: hidden;">Back</button>
-                <button type="button" class="btn-wizard-next" id="weddingNextBtn"
-                    onclick="nextWizardStep('wedding')">Next</button>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <button type="button" id="weddingSaveDraftBtn" onclick="handleOfflineDraftSave('wedding')"
+                        style="display: none; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 10px 14px; border-radius: 6px; font-weight: bold; cursor: pointer;">
+                        Save Draft
+                    </button>
+                    <button type="button" class="btn-wizard-next" id="weddingNextBtn"
+                        onclick="nextWizardStep('wedding')">Next</button>
+                </div>
             </div>
 
         </div>
@@ -2336,6 +2366,223 @@
 
 
     <script>
+
+        function updateOfflineRestrictionUI() {
+            const isOffline = !navigator.onLine;
+
+            // 1. Show/hide the offline notice banner(s)
+            document.querySelectorAll('.offline-capability-notice').forEach((el) => {
+                el.style.display = isOffline ? 'block' : 'none';
+            });
+
+            // 2. Disable document file inputs when offline
+            const docInputIds = [
+                'bapBirthCertFiles',
+                'bapMotherFiles',
+                'bapFatherFiles',
+                'wedGroomBirthCertFiles',
+                'wedBrideBirthCertFiles',
+                'wedCenomarFiles',
+                'wedGroomBaptismalFiles',
+                'wedBrideBaptismalFiles',
+                'wedGroomConfirmationFiles',
+                'wedBrideConfirmationFiles',
+                'wedLicenseFiles',
+                'guestPriestLicenseFiles'
+            ];
+
+            docInputIds.forEach((id) => {
+                const input = document.getElementById(id);
+                if (!input) return;
+                input.disabled = isOffline;
+                input.title = isOffline ? 'Document upload is restricted while offline' : '';
+            });
+
+            // 3. Restrict interactive slot calendars / time-slot grids only (not Flatpickr inputs)
+            const interactiveCalendarIds = [
+                'bapCalendarGrid',
+                'bapTimeSlotsContainer',
+                'bapSlotsContainer',
+                'weddingCalendarGrid',
+                'weddingTimeSlotsContainer',
+                'weddingSlotsContainer'
+            ];
+
+            interactiveCalendarIds.forEach((id) => {
+                const box = document.getElementById(id);
+                if (!box) return;
+                box.style.pointerEvents = isOffline ? 'none' : '';
+                box.style.opacity = isOffline ? '0.55' : '';
+                box.setAttribute('aria-disabled', isOffline ? 'true' : 'false');
+            });
+
+            document.querySelectorAll('.interactive-calendar-restriction').forEach((box) => {
+                box.style.pointerEvents = isOffline ? 'none' : '';
+                box.style.opacity = isOffline ? '0.55' : '';
+                box.setAttribute('aria-disabled', isOffline ? 'true' : 'false');
+            });
+        }
+        const DRAFT_FORM_IDS = [
+            'baptismWizardForm',
+            'weddingWizardForm',
+            'signInForm',
+            'parishionerRegisterForm'
+        ];
+
+        function getDraftStorageKey(formId) {
+            return `parish_form_draft_${formId}`;
+        }
+
+        function saveFormDraft(formId) {
+            const form = document.getElementById(formId);
+            if (!form) return;
+
+            const data = {};
+            const fields = form.querySelectorAll('input, select, textarea');
+
+            fields.forEach((el) => {
+                if (!el.id && !el.name) return;
+                if (el.type === 'password' || el.type === 'file') return;
+
+                const key = el.id || el.name;
+                if (el.type === 'checkbox') {
+                    data[key] = el.checked;
+                } else if (el.type === 'radio') {
+                    if (el.checked) data[key] = el.value;
+                } else {
+                    data[key] = el.value;
+                }
+            });
+
+            try {
+                localStorage.setItem(getDraftStorageKey(formId), JSON.stringify({
+                    savedAt: new Date().toISOString(),
+                    data
+                }));
+            } catch (err) {
+                console.warn('Could not save draft for', formId, err);
+            }
+        }
+
+        function restoreFormDraft(formId) {
+            const form = document.getElementById(formId);
+            if (!form) return false;
+
+            const raw = localStorage.getItem(getDraftStorageKey(formId));
+            if (!raw) return false;
+
+            try {
+                const parsed = JSON.parse(raw);
+                const data = parsed?.data;
+                if (!data || typeof data !== 'object') return false;
+
+                const fields = form.querySelectorAll('input, select, textarea');
+                fields.forEach((el) => {
+                    if (el.type === 'password' || el.type === 'file') return;
+
+                    const key = el.id || el.name;
+                    if (!key || !(key in data)) return;
+
+                    if (el.type === 'checkbox') {
+                        el.checked = Boolean(data[key]);
+                    } else if (el.type === 'radio') {
+                        el.checked = el.value === data[key];
+                    } else {
+                        // Don't overwrite pre-filled fields if draft value is empty
+                        if (data[key] !== '' || !el.value) {
+                            el.value = data[key];
+                        }
+                    }
+
+                    // Keep flatpickr altInput in sync if present
+                    if (el._flatpickr) {
+                        el._flatpickr.setDate(el.value || '', false);
+                    }
+                });
+
+                // Sync conditional UI if wedding guest priest checkbox was restored
+                if (formId === 'weddingWizardForm' && typeof toggleGuestPriestFields === 'function') {
+                    toggleGuestPriestFields();
+                }
+
+                return true;
+            } catch (err) {
+                console.warn('Could not restore draft for', formId, err);
+                return false;
+            }
+        }
+        function updateOfflineDraftButtons() {
+            const isOffline = !navigator.onLine;
+
+            const bapBtn = document.getElementById('bapSaveDraftBtn');
+            if (bapBtn) {
+                const bapStep = wizardState?.baptism?.currentStep || 1;
+                bapBtn.style.display = (isOffline && bapStep === 1) ? 'inline-block' : 'none';
+            }
+
+            const wedBtn = document.getElementById('weddingSaveDraftBtn');
+            if (wedBtn) {
+                const wedStep = wizardState?.wedding?.currentStep || 1;
+                wedBtn.style.display = (isOffline && wedStep >= 1 && wedStep <= 3) ? 'inline-block' : 'none';
+            }
+        }
+
+        async function handleOfflineDraftSave(type) {
+            if (type === 'baptism') {
+                if (typeof saveWizardStepData === 'function') saveWizardStepData('baptism');
+                if (typeof saveFormDraft === 'function') saveFormDraft('baptismWizardForm');
+                if (typeof enqueueOfflineAction === 'function') {
+                    await enqueueOfflineAction('drafts', 'save', {
+                        formId: 'baptismWizardForm',
+                        step: wizardState?.baptism?.currentStep || 1,
+                        data: wizardState?.baptism?.data || {}
+                    });
+                }
+                showAlert('Your Baptism draft has been saved locally for offline use.', 'Draft Saved');
+            } else if (type === 'wedding') {
+                if (typeof saveWeddingStepData === 'function') saveWeddingStepData();
+                if (typeof saveFormDraft === 'function') saveFormDraft('weddingWizardForm');
+                if (typeof enqueueOfflineAction === 'function') {
+                    await enqueueOfflineAction('drafts', 'save', {
+                        formId: 'weddingWizardForm',
+                        step: wizardState?.wedding?.currentStep || 1,
+                        data: wizardState?.wedding?.data || {}
+                    });
+                }
+                showAlert('Your Wedding draft has been saved locally for offline use.', 'Draft Saved');
+            }
+        }
+
+        function clearFormDraft(formId) {
+            localStorage.removeItem(getDraftStorageKey(formId));
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            DRAFT_FORM_IDS.forEach((formId) => {
+                const form = document.getElementById(formId);
+                if (!form) return;
+
+                restoreFormDraft(formId);
+
+                const handleDraftChange = () => saveFormDraft(formId);
+                form.addEventListener('input', handleDraftChange);
+                form.addEventListener('change', handleDraftChange);
+            });
+        });
+        const saveWeddingDraftBtn = document.getElementById('saveWeddingDraftBtn');
+        if (saveWeddingDraftBtn) {
+            saveWeddingDraftBtn.addEventListener('click', () => {
+                saveFormDraft('wedding'); // Replace with your actual draft function
+            });
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            const saveWeddingDraftBtn = document.getElementById('saveWeddingDraftBtn');
+            if (saveWeddingDraftBtn) {
+                saveWeddingDraftBtn.addEventListener('click', () => {
+                    saveFormDraft('wedding'); // Replace with your actual draft function
+                });
+            }
+        });
         function isDobOrBirthInput(el) {
             if (!el) return false;
             const id = (el.id || '').toLowerCase();
@@ -2375,6 +2622,11 @@
                 notice.textContent =
                     'Offline mode: Live schedule calendar is paused. You can still enter birthdates and save your form details locally.';
             });
+            updateOfflineRestrictionUI();
+            const globalBanner = document.getElementById('globalOfflineBanner');
+            if (globalBanner) {
+                globalBanner.style.display = isOnline ? 'none' : 'block';
+            }
         }
 
         window.addEventListener('online', () => {
@@ -2429,6 +2681,85 @@
                 });
             });
         }
+        (function () {
+            const ENDPOINT_MAP = {
+                applications: () => `${window.PARISH_API_URL}/applications`,
+                reschedule: () => `${window.PARISH_API_URL}/applications/reschedule`,
+                payment: () => `${window.PARISH_API_URL}/applications/payment`,
+                resubmit_docs: () => `${window.PARISH_API_URL}/applications/documents`
+            };
+
+            if (typeof window.enqueueOfflineAction !== 'function') {
+                window.enqueueOfflineAction = async function enqueueOfflineAction(entity, action, payload) {
+                    if (typeof db === 'undefined' || !db.syncQueue) return null;
+
+                    return await db.syncQueue.add({
+                        entity,
+                        action: action || 'create',
+                        payload,
+                        syncStatus: 'pending_sync',
+                        createdAt: new Date().toISOString()
+                    });
+                };
+            }
+
+            async function flushPendingSyncQueue() {
+                if (!navigator.onLine || typeof db === 'undefined' || !db.syncQueue) return;
+
+                const pendingItems = await db.syncQueue
+                    .where('syncStatus')
+                    .equals('pending_sync')
+                    .toArray();
+
+                for (const item of pendingItems) {
+                    const getUrl = ENDPOINT_MAP[item.entity];
+                    if (!getUrl || !window.PARISH_API_URL) continue;
+
+                    try {
+                        const response = await fetch(getUrl(), {
+                            method: item.action === 'create' ? 'POST' : 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify(item.payload)
+                        });
+
+                        if (response.ok) {
+                            await db.syncQueue.update(item.id, {
+                                syncStatus: 'synced',
+                                syncedAt: new Date().toISOString()
+                            });
+
+                            if (item.entity === 'applications' && item.payload?.referenceId && db.applications) {
+                                const existing = await db.applications
+                                    .where('referenceId')
+                                    .equals(item.payload.referenceId)
+                                    .first();
+                                if (existing) {
+                                    await db.applications.update(existing.id, { syncStatus: 'synced' });
+                                }
+                            }
+                        }
+                    } catch (err) {
+                        console.warn('Offline sync retry deferred for item:', item.id, err);
+                    }
+                }
+
+                if (typeof window.renderUserDashboard === 'function') {
+                    await window.renderUserDashboard();
+                }
+            }
+
+            window.syncParishOfflineData = flushPendingSyncQueue;
+            if (typeof window.flushSyncQueue !== 'function') {
+                window.flushSyncQueue = flushPendingSyncQueue;
+            }
+
+            window.addEventListener('online', () => {
+                flushPendingSyncQueue();
+            });
+        })();
         // Global State & Calendar Variables
         let currentCalDate = new Date();
         let selectedDateStr = '';
@@ -2592,6 +2923,8 @@
         // Wizard Open Modal Function
         // Baptism Wizard Opener (with autofill restored)
         function openWizardModal(modalId) {
+            updateOfflineRestrictionUI();
+
             if (modalId === 'baptismModal') {
                 wizardState.baptism.currentStep = 1;
                 updateWizardUI('baptism');
@@ -2666,6 +2999,7 @@
             }
 
             setTimeout(checkWizardScroll, 50);
+            updateOfflineDraftButtons();
         }
 
         // Save current step inputs into JS state object
@@ -2720,6 +3054,7 @@
                 }
 
             }
+            updateOfflineRestrictionUI();
         }
 
         // Unified Back Step Handler (Handles both 'baptism' and 'wedding')
@@ -2943,6 +3278,8 @@
         // UNIFIED BAPTISM SUBMISSION (WITH createdAt & FCFS CHECK)
         // =========================================================
         async function submitBaptismApplication() {
+            saveWizardStepData('baptism');
+
             const rawType = (
                 document.getElementById('baptismTypeSelect')?.value ||
                 wizardState?.baptism?.data?.baptismType ||
@@ -2974,8 +3311,8 @@
                 if (fatherFile) uploadedDocs.push({ label: "Father's Baptismal Certificate", ...(await fileToBase64(fatherFile)) });
                 else missingDocs.push("Father's Baptismal Certificate");
 
-                const preferredDate = wizardState.baptism.data.preferredDate;
-                const confirmedTime = wizardState.baptism.data.confirmedTime;
+                const preferredDate = wizardState.baptism.data.preferredDate || document.getElementById('bapSelectedDateInput')?.value || '';
+                const confirmedTime = wizardState.baptism.data.confirmedTime || document.getElementById('bapSelectedTimeInput')?.value || '';
 
                 // Check First-Come, First-Served conflict using createdAt
                 const conflictCheck = await evaluateSlotConflictFCFS({
@@ -3006,6 +3343,9 @@
                 const applicantEmail = wizardState.baptism.data.applicantEmail || activeUser.email || '';
                 const applicantName = `${wizardState.baptism.data.applicantFirstName || ''} ${wizardState.baptism.data.applicantLastName || ''}`.trim() || activeUser.fullName || 'Parishioner';
 
+                let syncStatus = navigator.onLine ? 'synced' : 'pending_sync';
+                let shouldEnqueue = !navigator.onLine;
+
                 const applicationRecord = {
                     referenceId: referenceId,
                     userId: userId,
@@ -3022,14 +3362,44 @@
                     documents: uploadedDocs,
                     missingDocuments: missingDocs,
                     adminNotes: adminNotes,
+                    syncStatus: syncStatus,
                     createdAt: createdTimestamp,
                     submittedAt: createdTimestamp
                 };
+
+                if (navigator.onLine && window.PARISH_API_URL) {
+                    try {
+                        const res = await fetch(`${window.PARISH_API_URL}/applications`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify(applicationRecord)
+                        });
+                        if (!res.ok) {
+                            throw new Error(`API responded with status ${res.status}`);
+                        }
+                    } catch (apiErr) {
+                        console.warn('Baptism API submission failed; queueing offline:', apiErr);
+                        syncStatus = 'pending_sync';
+                        applicationRecord.syncStatus = 'pending_sync';
+                        shouldEnqueue = true;
+                    }
+                }
 
                 let savedId = null;
                 if (typeof db !== 'undefined' && db.applications) {
                     savedId = await db.applications.add(applicationRecord);
                     applicationRecord.id = savedId;
+                }
+
+                if (shouldEnqueue && typeof enqueueOfflineAction === 'function') {
+                    await enqueueOfflineAction('applications', 'create', applicationRecord);
+                }
+
+                if (typeof clearFormDraft === 'function') {
+                    clearFormDraft('baptismWizardForm');
                 }
 
                 if (typeof renderUserDashboard === 'function') {
@@ -3057,6 +3427,8 @@
         // UNIFIED WEDDING SUBMISSION (WITH createdAt & FCFS CHECK)
         // =========================================================
         async function submitWeddingApplication() {
+            saveWeddingStepData();
+
             const currentUser = JSON.parse(localStorage.getItem('currentUser')) || { id: 'guest', email: wizardState.wedding.data.applicantEmail };
             const randomNum = Math.floor(100000 + Math.random() * 900000);
             const referenceId = `WED-${new Date().getFullYear()}-${randomNum}`;
@@ -3115,6 +3487,9 @@
                     adminNotes = `Placed on hold due to double-booking conflict on ${preferredDate} (Queue #${conflictCheck.position}, First-Come First-Served). Parishioner prompted to reschedule.`;
                 }
 
+                let syncStatus = navigator.onLine ? 'synced' : 'pending_sync';
+                let shouldEnqueue = !navigator.onLine;
+
                 const applicationRecord = {
                     referenceId: referenceId,
                     userId: currentUser.id,
@@ -3128,14 +3503,44 @@
                     documents: uploadedDocs,
                     missingDocuments: missingDocs,
                     adminNotes: adminNotes,
+                    syncStatus: syncStatus,
                     createdAt: createdTimestamp,
                     submittedAt: createdTimestamp
                 };
+
+                if (navigator.onLine && window.PARISH_API_URL) {
+                    try {
+                        const res = await fetch(`${window.PARISH_API_URL}/applications`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify(applicationRecord)
+                        });
+                        if (!res.ok) {
+                            throw new Error(`API responded with status ${res.status}`);
+                        }
+                    } catch (apiErr) {
+                        console.warn('Wedding API submission failed; queueing offline:', apiErr);
+                        syncStatus = 'pending_sync';
+                        applicationRecord.syncStatus = 'pending_sync';
+                        shouldEnqueue = true;
+                    }
+                }
 
                 let savedId = null;
                 if (typeof db !== 'undefined' && db.applications) {
                     savedId = await db.applications.add(applicationRecord);
                     applicationRecord.id = savedId;
+                }
+
+                if (shouldEnqueue && typeof enqueueOfflineAction === 'function') {
+                    await enqueueOfflineAction('applications', 'create', applicationRecord);
+                }
+
+                if (typeof clearFormDraft === 'function') {
+                    clearFormDraft('weddingWizardForm');
                 }
 
                 if (typeof renderUserDashboard === 'function') {
@@ -4616,6 +5021,10 @@
                 let html = `<div style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">`;
 
                 userApps.forEach(app => {
+                    const offlineBadgeHtml = app.syncStatus === 'pending_sync'
+                        ? `<span style="background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 3px 8px; border-radius: 12px; font-size: 10px; font-weight: 700;">Saved Offline (Pending Sync)</span>`
+                        : '';
+
                     const isCompletedApp = Boolean(app.archived) ||
                         (app.status || '').toLowerCase() === 'completed' ||
                         Boolean(app.certificateUploaded);
@@ -4723,9 +5132,12 @@
                             <span style="font-size: 11px; color: #64748b; display: block; text-transform: uppercase; font-weight: bold;">Reference ID</span>
                             <strong style="font-size: 15px; color: #4a0e17;">${app.referenceId}</strong>
                         </div>
-                        <span style="background-color: ${statusColor}; color: white; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; text-align: center;">
-                            ${app.status || 'Completed'}
-                        </span>
+                        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end;">
+                            ${offlineBadgeHtml}
+                            <span style="background-color: ${statusColor}; color: white; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; text-align: center;">
+                                ${app.status || 'Completed'}
+                            </span>
+                        </div>
                     </div>
 
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; font-size: 13px; color: #334155;">
