@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Santuario Del Sto. Cristo Parish - Sacramental Document Generator Demo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        parishBlue: '#3E505F',
+                        parishGold: '#9B7F3E',
+                        parishGoldHover: '#7E652E',
+                        parishBg: '#F8FAFC'
+                    },
+                    fontFamily: {
+                        serif: ['Georgia', 'Times New Roman', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #F8FAFC;
+            color: #1E293B;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        /* Certificate Watermarks */
+        .watermark-container {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .watermark-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+        }
+
+        .watermark-text {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: rgba(220, 38, 38, 0.18);
+            transform: rotate(-30deg);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+            white-space: nowrap;
+            user-select: none;
+            border: 4px dashed rgba(220, 38, 38, 0.25);
+            padding: 12px 24px;
+            border-radius: 8px;
+        }
+
+        /* Certificate Borders */
+        .certificate-frame {
+            border: 8px double #9B7F3E;
+            outline: 2px solid #3E505F;
+            outline-offset: -12px;
+            background: #FFFFFF;
+        }
+
+        .psa-frame {
+            border: 2px solid #1E3A8A;
+            background-color: #F0F9FF;
+            background-image: radial-gradient(#DBEAFE 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+
+        /* Print Specific Media Rules */
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+            
+            #printableDocumentArea, #printableDocumentArea * {
+                visibility: visible !important;
+            }
+
+            #printableDocumentArea {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .watermark-text {
+                color: rgba(220, 38, 38, 0.25) !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .certificate-frame, .psa-frame {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- WATERMARK TOP BANNER -->
+    <div class="bg-red-600 text-white font-bold py-2 px-4 text-center text-xs md:text-sm tracking-wide shadow-md no-print">
+        <i class="fa-solid fa-triangle-exclamation mr-2"></i>
+        SAMPLE DATA - FOR THESIS DEMO ONLY (NOT OFFICIAL PARISH RECORDS)
+    </div>
+
+    <!-- MAIN HEADER -->
+    <header class="bg-parishBlue text-white border-b-4 border-parishGold shadow-lg no-print">
+        <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-full bg-white text-parishBlue flex items-center justify-center text-2xl font-serif font-bold border-2 border-parishGold shadow">
+                    <i class="fa-solid fa-church text-parishGold"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif text-xl md:text-2xl font-bold tracking-wide text-white">Santuario Del Sto. Cristo Parish</h1>
+                    <p class="text-xs md:text-sm text-amber-200 font-light">Sacramental Document Generator Demo • San Juan City, Metro Manila</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="bg-white/10 backdrop-blur-md text-amber-300 text-xs px-3 py-1.5 rounded-full border border-amber-400/30 font-medium">
+                    <i class="fa-solid fa-graduation-cap mr-1"></i> Thesis Defense Build v3.0
+                </span>
+                <button onclick="resetMockData()" class="text-xs bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded transition shadow">
+                    <i class="fa-solid fa-rotate-right mr-1"></i> Reset Mock Data
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- DASHBOARD CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full no-print">
+
+        <!-- DASHBOARD OVERVIEW STATS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white p-5 rounded-lg border-l-4 border-parishGold shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Total Applicants</p>
+                    <p class="text-2xl font-bold text-parishBlue" id="statTotal">0</p>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-amber-50 text-parishGold flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-lg border-l-4 border-blue-500 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Active Sacraments</p>
+                    <p class="text-2xl font-bold text-parishBlue">Baptism & Wedding</p>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-scroll"></i>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-lg border-l-4 border-emerald-500 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Special Officiants / Civil</p>
+                    <p class="text-2xl font-bold text-parishBlue" id="statSpecial">2 Records</p>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-500 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-ring"></i>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-lg border-l-4 border-red-500 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Environment</p>
+                    <p class="text-lg font-bold text-red-600">THESIS DEMO</p>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-red-50 text-red-500 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-flask"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEARCH AND FILTER CONTROLS -->
+        <div class="bg-white p-4 rounded-t-lg shadow-sm border border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2 w-full md:w-auto">
+                <i class="fa-solid fa-list-check text-parishGold text-lg"></i>
+                <h2 class="font-serif text-lg font-bold text-parishBlue">Sacramental Applicants Directory</h2>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                <div class="relative w-full sm:w-64">
+                    <input type="text" id="searchInput" oninput="filterApplicants()" placeholder="Search applicant name..." 
+                        class="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-parishGold focus:outline-none">
+                    <i class="fa-solid fa-search absolute left-3 top-2.5 text-gray-400 text-sm"></i>
+                </div>
+                <select id="sacramentFilter" onchange="filterApplicants()" class="border border-gray-300 rounded-md text-sm px-3 py-2 bg-white focus:ring-2 focus:ring-parishGold focus:outline-none">
+                    <option value="ALL">All Sacraments (Baptism & Wedding)</option>
+                    <option value="Baptism">Baptism Only</option>
+                    <option value="Wedding">Wedding Only</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- APPLICANTS TABLE -->
+        <div class="bg-white shadow-md rounded-b-lg overflow-x-auto border-x border-b border-gray-200">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-parishBlue text-white text-xs uppercase tracking-wider font-semibold">
+                        <th class="py-3.5 px-4">Applicant ID</th>
+                        <th class="py-3.5 px-4">Applicant / Contracting Parties</th>
+                        <th class="py-3.5 px-4">Sacrament</th>
+                        <th class="py-3.5 px-4">Scheduled Date</th>
+                        <th class="py-3.5 px-4">Status</th>
+                        <th class="py-3.5 px-4 text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="applicantTableBody" class="divide-y divide-gray-200 text-sm">
+                    <!-- Dynamic rows injected via JS -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-gray-800 text-gray-400 text-center py-4 text-xs no-print border-t border-gray-700">
+        <p>Santuario Del Sto. Cristo Parish • San Juan City, Metro Manila</p>
+        <p class="mt-1 text-gray-500">Sacramental Document Generator Prototype for Thesis Defense Demo</p>
+    </footer>
+
+
+    <!-- MODAL 1: APPLICANT DETAILS & DOCUMENT CHECKLIST -->
+    <div id="detailsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[92vh]">
+            
+            <!-- Modal Header -->
+            <div class="bg-parishBlue text-white px-6 py-4 flex justify-between items-center border-b-4 border-parishGold">
+                <div>
+                    <h3 class="font-serif text-lg font-bold text-amber-300" id="modalApplicantName">Applicant Details</h3>
+                    <p class="text-xs text-gray-300" id="modalSacramentSub">Sacramental File Record</p>
+                </div>
+                <button onclick="closeDetailsModal()" class="text-gray-300 hover:text-white text-xl font-bold w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content Body -->
+            <div class="p-6 overflow-y-auto space-y-6">
+                
+                <!-- Info Grid -->
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-parishGold mb-3 border-b pb-1">
+                        <i class="fa-solid fa-id-card mr-1"></i> Recorded Profile Information
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs" id="modalInfoGrid">
+                        <!-- Dynamic Info Fields -->
+                    </div>
+                </div>
+
+                <!-- Individual Documents Checklist -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-parishBlue">
+                            <i class="fa-solid fa-file-shield mr-1 text-parishGold"></i> Eligible Separate Printable Documents
+                        </h4>
+                        <span class="text-[11px] bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded font-medium border border-amber-200">
+                            Select any single document to view & print separately
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="documentChecklistContainer">
+                        <!-- Dynamic Separate Document Cards -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="bg-gray-100 px-6 py-3 border-t border-gray-200 flex justify-end">
+                <button onclick="closeDetailsModal()" class="bg-gray-600 hover:bg-gray-700 text-white text-xs px-5 py-2 rounded-md transition font-medium">
+                    Close Inspection
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MODAL 2: PRINTABLE DOCUMENT PREVIEW MODAL -->
+    <div id="documentPreviewModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-2 sm:p-4 hidden">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[95vh] flex flex-col overflow-hidden">
+            
+            <!-- Document Header Bar -->
+            <div class="bg-gray-800 text-white px-6 py-3 flex justify-between items-center no-print">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-print text-parishGold"></i>
+                    <h3 class="text-sm font-bold text-gray-200" id="previewTitle">Document Print Preview</h3>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="triggerPrint()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded shadow flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-print"></i> Print This Separate Document
+                    </button>
+                    <button onclick="closePreviewModal()" class="text-gray-400 hover:text-white text-xl w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Printable Render Area -->
+            <div class="p-4 sm:p-8 overflow-y-auto bg-slate-200 flex-1 flex justify-center">
+                <div id="printableDocumentArea" class="w-full max-w-3xl">
+                    <!-- Single Certificate Content Injected Here -->
+                </div>
+            </div>
+
+            <!-- Footer Toolbar -->
+            <div class="bg-gray-100 px-6 py-3 border-t border-gray-300 flex justify-between items-center text-xs text-gray-600 no-print">
+                <span><i class="fa-solid fa-circle-info text-amber-600 mr-1"></i> Paper Size: Standard Letter / A4 fit.</span>
+                <button onclick="closePreviewModal()" class="bg-gray-600 text-white px-4 py-1.5 rounded hover:bg-gray-700">
+                    Close Preview
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // MOCK DATASET (Baptism & Wedding Only)
+        const initialMockApplicants = [
+            {
+                id: "APP-001",
+                name: "Juan Gabriel Dela Cruz SAMPLE",
+                sacrament: "Baptism",
+                date: "2026-11-20",
+                status: "Pending",
+                details: {
+                    childFirstName: "Juan Gabriel",
+                    childMiddleInitial: "R.",
+                    childLastName: "Dela Cruz SAMPLE",
+                    childDob: "2026-03-15",
+                    childPob: "San Juan City, Metro Manila",
+                    fatherFirstName: "Roberto",
+                    fatherMiddleInitial: "S.",
+                    fatherLastName: "Dela Cruz SAMPLE",
+                    fatherPob: "Manila City",
+                    motherFirstName: "Maria Clara",
+                    motherMiddleInitial: "G.",
+                    motherLastName: "Reyes SAMPLE",
+                    motherPob: "Quezon City",
+                    godparents: "Pedro Santos, Ana Lim",
+                    priest: "Rev. Fr. Robert Perez, OP"
+                }
+            },
+            {
+                id: "APP-002",
+                name: "Marco Antonio Villanueva SAMPLE & Sofia Isabel Mendoza SAMPLE",
+                sacrament: "Wedding",
+                date: "2026-12-14",
+                status: "Staff Approved",
+                details: {
+                    groomFirstName: "Marco Antonio",
+                    groomMiddleInitial: "C.",
+                    groomLastName: "Villanueva SAMPLE",
+                    groomDob: "1998-05-12",
+                    groomPob: "Quezon City",
+                    groomFather: "Roberto Villanueva",
+                    groomMother: "Elena Cruz",
+                    brideFirstName: "Sofia Isabel",
+                    brideMiddleInitial: "G.",
+                    brideLastName: "Mendoza SAMPLE",
+                    brideDob: "2000-08-23",
+                    bridePob: "San Juan City",
+                    brideFather: "Carlos Mendoza",
+                    brideMother: "Beatriz Gonzales",
+                    isCivillyMarried: false,
+                    marriageLicenseNo: "ML-2026-89712",
+                    priest: "Rev. Fr. Joseph Cruz, OP",
+                    hasOutsidePriest: false
+                }
+            },
+            {
+                id: "APP-003",
+                name: "Gabriel Santos SAMPLE & Elena Rostova SAMPLE (Civilly Married)",
+                sacrament: "Wedding",
+                date: "2026-12-28",
+                status: "Confirmed",
+                details: {
+                    groomFirstName: "Gabriel",
+                    groomMiddleInitial: "F.",
+                    groomLastName: "Santos SAMPLE",
+                    groomDob: "1995-02-10",
+                    groomPob: "Manila City",
+                    groomFather: "Fernando Santos",
+                    groomMother: "Clara Garcia",
+                    brideFirstName: "Elena",
+                    brideMiddleInitial: "V.",
+                    brideLastName: "Rostova SAMPLE",
+                    brideDob: "1997-11-04",
+                    bridePob: "Makati City",
+                    brideFather: "Dmitri Rostov",
+                    brideMother: "Sophia Varga",
+                    isCivillyMarried: true,
+                    marriageContractRegNo: "MC-REG-2024-00412",
+                    priest: "Rev. Fr. Joseph Cruz, OP",
+                    hasOutsidePriest: false
+                }
+            },
+            {
+                id: "APP-004",
+                name: "Antonio Luna SAMPLE & Clara Gonzales SAMPLE (Guest Priest)",
+                sacrament: "Wedding",
+                date: "2027-01-15",
+                status: "Confirmed",
+                details: {
+                    groomFirstName: "Antonio",
+                    groomMiddleInitial: "P.",
+                    groomLastName: "Luna SAMPLE",
+                    groomDob: "1994-10-29",
+                    groomPob: "San Juan City",
+                    groomFather: "Joaquin Luna",
+                    groomMother: "Laureana Novicio",
+                    brideFirstName: "Clara",
+                    brideMiddleInitial: "M.",
+                    brideLastName: "Gonzales SAMPLE",
+                    brideDob: "1997-12-15",
+                    bridePob: "Manila City",
+                    brideFather: "Manuel Gonzales",
+                    brideMother: "Rosa Mercado",
+                    isCivillyMarried: false,
+                    marriageLicenseNo: "ML-2026-99301",
+                    priest: "Fr. Juan Reyes",
+                    hasOutsidePriest: true,
+                    visitingPriest: "Fr. Juan Reyes",
+                    visitingPriestParish: "Diocesan Shrine of Our Lady of Grace, Grace Park, Caloocan"
+                }
+            },
+            {
+                id: "APP-005",
+                name: "Mateo Guide Guidicelli SAMPLE & Sarah Asher Geronimo SAMPLE",
+                sacrament: "Wedding",
+                date: "2027-02-14",
+                status: "Completed",
+                details: {
+                    groomFirstName: "Mateo Guide",
+                    groomMiddleInitial: "F.",
+                    groomLastName: "Guidicelli SAMPLE",
+                    groomDob: "1997-03-26",
+                    groomPob: "Cebu City",
+                    groomFather: "Gianluca Guidicelli",
+                    groomMother: "Glenna Fernan",
+                    brideFirstName: "Sarah Asher",
+                    brideMiddleInitial: "T.",
+                    brideLastName: "Geronimo SAMPLE",
+                    brideDob: "1998-07-25",
+                    bridePob: "Santa Cruz, Manila",
+                    brideFather: "Delfin Geronimo",
+                    brideMother: "Divina Geronimo",
+                    isCivillyMarried: false,
+                    marriageLicenseNo: "ML-2027-00124",
+                    priest: "Rev. Fr. Joseph Cruz, OP",
+                    hasOutsidePriest: false
+                }
+            }
+        ];
+
+        let applicants = [];
+        let activeApplicant = null;
+
+        // INITIALIZATION
+        window.addEventListener('DOMContentLoaded', () => {
+            initStorage();
+            renderTable();
+        });
+
+        function initStorage() {
+            const stored = localStorage.getItem('parish_demo_applicants_v3');
+            if (!stored) {
+                localStorage.setItem('parish_demo_applicants_v3', JSON.stringify(initialMockApplicants));
+                applicants = initialMockApplicants;
+            } else {
+                try {
+                    applicants = JSON.parse(stored);
+                } catch (e) {
+                    applicants = initialMockApplicants;
+                }
+            }
+        }
+
+        function resetMockData() {
+            if (confirm("Reset dataset back to original test applicants?")) {
+                localStorage.setItem('parish_demo_applicants_v3', JSON.stringify(initialMockApplicants));
+                applicants = initialMockApplicants;
+                renderTable();
+                alert("Data reset successfully!");
+            }
+        }
+
+        // RENDER TABLE & STATS
+        function renderTable(filterData = null) {
+            const list = filterData || applicants;
+            const tbody = document.getElementById('applicantTableBody');
+            tbody.innerHTML = '';
+
+            document.getElementById('statTotal').innerText = `${applicants.length} Total`;
+            const specialCount = applicants.filter(a => a.details.isCivillyMarried || a.details.hasOutsidePriest).length;
+            document.getElementById('statSpecial').innerText = `${specialCount} Special Record${specialCount !== 1 ? 's' : ''}`;
+
+            if (list.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-gray-500 font-light">
+                            No matching applicants found.
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            list.forEach(app => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-amber-50/50 transition border-b border-gray-100";
+
+                let statusBadge = "";
+                switch (app.status) {
+                    case "Pending":
+                        statusBadge = `<span class="bg-amber-100 text-amber-800 border border-amber-300 text-xs px-2.5 py-1 rounded-full font-medium">Pending</span>`;
+                        break;
+                    case "Staff Approved":
+                        statusBadge = `<span class="bg-blue-100 text-blue-800 border border-blue-300 text-xs px-2.5 py-1 rounded-full font-medium">Staff Approved</span>`;
+                        break;
+                    case "Confirmed":
+                        statusBadge = `<span class="bg-purple-100 text-purple-800 border border-purple-300 text-xs px-2.5 py-1 rounded-full font-medium">Confirmed</span>`;
+                        break;
+                    case "Completed":
+                        statusBadge = `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs px-2.5 py-1 rounded-full font-medium">Completed</span>`;
+                        break;
+                    default:
+                        statusBadge = `<span class="bg-gray-100 text-gray-800 text-xs px-2.5 py-1 rounded-full">${app.status}</span>`;
+                }
+
+                let sacramentIcon = "fa-scroll";
+                if (app.sacrament === "Baptism") sacramentIcon = "fa-droplet text-blue-500";
+                if (app.sacrament === "Wedding") sacramentIcon = "fa-ring text-amber-500";
+
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 font-mono text-xs font-bold text-gray-600">${app.id}</td>
+                    <td class="py-3.5 px-4 font-semibold text-gray-800">
+                        ${app.name}
+                        ${app.details.isCivillyMarried ? '<span class="ml-2 text-[10px] bg-blue-100 text-blue-700 font-bold px-1.5 py-0.5 rounded">Civilly Married</span>' : ''}
+                        ${app.details.hasOutsidePriest ? '<span class="ml-1 text-[10px] bg-red-100 text-red-700 font-bold px-1.5 py-0.5 rounded">Guest Priest</span>' : ''}
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid ${sacramentIcon}"></i>
+                            <span class="font-medium">${app.sacrament}</span>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4 text-gray-600 font-mono text-xs">${app.date}</td>
+                    <td class="py-3.5 px-4">${statusBadge}</td>
+                    <td class="py-3.5 px-4 text-center">
+                        <button onclick="openDetailsModal('${app.id}')" 
+                            class="bg-parishBlue hover:bg-slate-700 text-white text-xs px-3.5 py-1.5 rounded-md font-medium transition shadow-sm inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-export text-parishGold"></i> Inspect & Generate
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // FILTER FUNCTION
+        function filterApplicants() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const sacrament = document.getElementById('sacramentFilter').value;
+
+            const filtered = applicants.filter(app => {
+                const matchesName = app.name.toLowerCase().includes(query) || app.id.toLowerCase().includes(query);
+                const matchesSacrament = sacrament === "ALL" || app.sacrament === sacrament;
+                return matchesName && matchesSacrament;
+            });
+
+            renderTable(filtered);
+        }
+
+        // OPEN DETAILS & CHECKLIST MODAL
+        function openDetailsModal(id) {
+            activeApplicant = applicants.find(a => a.id === id);
+            if (!activeApplicant) return;
+
+            document.getElementById('modalApplicantName').innerText = activeApplicant.name;
+            document.getElementById('modalSacramentSub').innerText = `${activeApplicant.sacrament} File Record • Scheduled: ${activeApplicant.date}`;
+
+            const grid = document.getElementById('modalInfoGrid');
+            grid.innerHTML = '';
+
+            const addField = (label, val) => {
+                grid.innerHTML += `
+                    <div>
+                        <span class="text-gray-400 block uppercase font-bold text-[10px]">${label}</span>
+                        <span class="font-semibold text-gray-800">${val || 'N/A'}</span>
+                    </div>
+                `;
+            };
+
+            addField("Record ID", activeApplicant.id);
+            addField("Sacrament Type", activeApplicant.sacrament);
+            addField("Scheduled Date", activeApplicant.date);
+            addField("Status", activeApplicant.status);
+
+            const d = activeApplicant.details;
+            if (activeApplicant.sacrament === "Baptism") {
+                addField("Child Name", `${d.childFirstName} ${d.childMiddleInitial} ${d.childLastName}`);
+                addField("Child DOB", d.childDob);
+                addField("Father Name", `${d.fatherFirstName} ${d.fatherMiddleInitial} ${d.fatherLastName}`);
+                addField("Father POB", d.fatherPob);
+                addField("Mother Maiden Name", `${d.motherFirstName} ${d.motherMiddleInitial} ${d.motherLastName}`);
+                addField("Mother POB", d.motherPob);
+                addField("Godparents", d.godparents);
+            } else if (activeApplicant.sacrament === "Wedding") {
+                addField("Groom Name", `${d.groomFirstName} ${d.groomMiddleInitial} ${d.groomLastName}`);
+                addField("Groom DOB", d.groomDob);
+                addField("Bride Name", `${d.brideFirstName} ${d.brideMiddleInitial} ${d.brideLastName}`);
+                addField("Bride DOB", d.brideDob);
+
+                if (d.isCivillyMarried) {
+                    addField("Civil Marriage Reg No", d.marriageContractRegNo);
+                } else {
+                    addField("Marriage License No", d.marriageLicenseNo);
+                }
+
+                if (d.hasOutsidePriest) {
+                    addField("Visiting Priest", d.visitingPriest);
+                    addField("Priest Parish", d.visitingPriestParish);
+                }
+            }
+
+            buildDocumentChecklist(activeApplicant);
+            document.getElementById('detailsModal').classList.remove('hidden');
+        }
+
+        function closeDetailsModal() {
+            document.getElementById('detailsModal').classList.add('hidden');
+        }
+
+        // BUILD INDIVIDUAL SEPARATE DOCUMENT CHECKLIST
+        function buildDocumentChecklist(app) {
+            const container = document.getElementById('documentChecklistContainer');
+            container.innerHTML = '';
+
+            const docs = [];
+
+            if (app.sacrament === "Baptism") {
+                docs.push({
+                    code: 'BAPTISM_CHILD_PSA',
+                    title: "Child's PSA Birth Certificate (Separate)",
+                    desc: "Civil Registry birth certificate for the child",
+                    icon: 'fa-baby text-blue-500'
+                });
+                docs.push({
+                    code: 'BAPTISM_FATHER_CERT',
+                    title: "Father's Baptismal Certificate (Separate)",
+                    desc: "Parish baptismal record of the father",
+                    icon: 'fa-certificate text-indigo-600'
+                });
+                docs.push({
+                    code: 'BAPTISM_MOTHER_CERT',
+                    title: "Mother's Baptismal Certificate (Separate)",
+                    desc: "Parish baptismal record of the mother",
+                    icon: 'fa-certificate text-purple-600'
+                });
+                docs.push({
+                    code: 'BAPTISM_CHILD_OFFICIAL',
+                    title: "Official Child Baptismal Certificate (Separate)",
+                    desc: "Newly generated parish record of child's baptism",
+                    icon: 'fa-scroll text-amber-600'
+                });
+                docs.push({
+                    code: 'BAPTISM_PARENTS_MARRIAGE',
+                    title: "Parents' Marriage Contract (Separate)",
+                    desc: "Civil or Catholic marriage contract of parents",
+                    icon: 'fa-file-contract text-emerald-600'
+                });
+            } else if (app.sacrament === "Wedding") {
+                // Groom Documents
+                docs.push({
+                    code: 'WEDDING_GROOM_BAPTISM',
+                    title: "Groom's New Baptismal Certificate (Separate)",
+                    desc: 'Annotated: "Issued for Marriage Purposes"',
+                    icon: 'fa-certificate text-blue-600'
+                });
+                docs.push({
+                    code: 'WEDDING_BRIDE_BAPTISM',
+                    title: "Bride's New Baptismal Certificate (Separate)",
+                    desc: 'Annotated: "Issued for Marriage Purposes"',
+                    icon: 'fa-certificate text-rose-600'
+                });
+                docs.push({
+                    code: 'WEDDING_GROOM_CONFIRMATION',
+                    title: "Groom's New Confirmation Certificate (Separate)",
+                    desc: 'Annotated: "Issued for Marriage Purposes"',
+                    icon: 'fa-hands-praying text-blue-700'
+                });
+                docs.push({
+                    code: 'WEDDING_BRIDE_CONFIRMATION',
+                    title: "Bride's New Confirmation Certificate (Separate)",
+                    desc: 'Annotated: "Issued for Marriage Purposes"',
+                    icon: 'fa-hands-praying text-rose-700'
+                });
+                docs.push({
+                    code: 'WEDDING_GROOM_PSA',
+                    title: "Groom's PSA Birth Certificate (Separate)",
+                    desc: "PSA Civil Registry record for Groom",
+                    icon: 'fa-file-lines text-blue-600'
+                });
+                docs.push({
+                    code: 'WEDDING_BRIDE_PSA',
+                    title: "Bride's PSA Birth Certificate (Separate)",
+                    desc: "PSA Civil Registry record for Bride",
+                    icon: 'fa-file-lines text-rose-600'
+                });
+                docs.push({
+                    code: 'WEDDING_GROOM_CENOMAR',
+                    title: "Groom's CENOMAR (Separate)",
+                    desc: "Certificate of No Marriage Record (Groom)",
+                    icon: 'fa-heart-crack text-blue-600'
+                });
+                docs.push({
+                    code: 'WEDDING_BRIDE_CENOMAR',
+                    title: "Bride's CENOMAR (Separate)",
+                    desc: "Certificate of No Marriage Record (Bride)",
+                    icon: 'fa-heart-crack text-rose-600'
+                });
+
+                // Marriage License OR Marriage Contract
+                if (app.details.isCivillyMarried) {
+                    docs.push({
+                        code: 'WEDDING_MARRIAGE_CONTRACT',
+                        title: "Civil Marriage Contract with Registry No. (Separate)",
+                        desc: `Registered Marriage Document (Reg No: ${app.details.marriageContractRegNo})`,
+                        icon: 'fa-file-contract text-emerald-600'
+                    });
+                } else {
+                    docs.push({
+                        code: 'WEDDING_MARRIAGE_LICENSE',
+                        title: "License to Marry / Marriage License (Separate)",
+                        desc: `Local Civil Registrar License (License No: ${app.details.marriageLicenseNo})`,
+                        icon: 'fa-scroll text-amber-600'
+                    });
+                }
+
+                // Visiting Priest Permit Letter
+                if (app.details.hasOutsidePriest) {
+                    docs.push({
+                        code: 'WEDDING_GUEST_PRIEST_PERMIT',
+                        title: "Visiting Priest Permission Letter (Separate)",
+                        desc: "Official authorization letter for guest officiant",
+                        icon: 'fa-file-signature text-purple-600'
+                    });
+                }
+            }
+
+            docs.forEach(doc => {
+                const item = document.createElement('div');
+                item.className = "bg-white p-3.5 rounded-lg border border-gray-200 hover:border-parishGold flex flex-col justify-between gap-3 transition shadow-sm";
+                item.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-base shrink-0 mt-0.5">
+                            <i class="fa-solid ${doc.icon}"></i>
+                        </div>
+                        <div>
+                            <h5 class="text-xs font-bold text-gray-800">${doc.title}</h5>
+                            <p class="text-[11px] text-gray-500">${doc.desc}</p>
+                        </div>
+                    </div>
+                    <button onclick="generateAndPreviewDoc('${doc.code}')" 
+                        class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded transition flex items-center justify-center gap-1.5 shrink-0 shadow-sm self-end w-full sm:w-auto">
+                        <i class="fa-solid fa-eye"></i> Preview & Print
+                    </button>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // GENERATE AND PREVIEW INDIVIDUAL DOCUMENT
+        function generateAndPreviewDoc(docCode) {
+            const area = document.getElementById('printableDocumentArea');
+            area.innerHTML = '';
+
+            let docHtml = '';
+            let docTitle = 'Separate Document Preview';
+            const d = activeApplicant.details;
+
+            switch (docCode) {
+                // BAPTISM DOCUMENTS
+                case 'BAPTISM_CHILD_PSA':
+                    docTitle = "Child's PSA Birth Certificate Preview";
+                    docHtml = generatePSABirthCertHTML(`${d.childFirstName} ${d.childMiddleInitial} ${d.childLastName}`, d.childDob, d.childPob, `${d.fatherFirstName} ${d.fatherLastName}`, `${d.motherFirstName} ${d.motherLastName}`);
+                    break;
+                case 'BAPTISM_FATHER_CERT':
+                    docTitle = "Father's Baptismal Certificate Preview";
+                    docHtml = generateStandardBaptismCertHTML(`${d.fatherFirstName} ${d.fatherMiddleInitial} ${d.fatherLastName}`, "1994-08-10", d.fatherPob, "Roberto Dela Cruz Sr.", "Elena Santos", "1994-09-15");
+                    break;
+                case 'BAPTISM_MOTHER_CERT':
+                    docTitle = "Mother's Baptismal Certificate Preview";
+                    docHtml = generateStandardBaptismCertHTML(`${d.motherFirstName} ${d.motherMiddleInitial} ${d.motherLastName}`, "1996-05-24", d.motherPob, "Manuel Reyes", "Clara Garcia", "1996-06-30");
+                    break;
+                case 'BAPTISM_CHILD_OFFICIAL':
+                    docTitle = "Official Child Baptismal Certificate Preview";
+                    docHtml = generateChildOfficialBaptismCertHTML(activeApplicant);
+                    break;
+                case 'BAPTISM_PARENTS_MARRIAGE':
+                    docTitle = "Parents' Marriage Contract Preview";
+                    docHtml = generateMarriageContractHTML(`${d.fatherFirstName} ${d.fatherLastName}`, `${d.motherFirstName} ${d.motherLastName}`, "MC-PAR-2020-00812", "2020-02-14", "Santuario Del Sto. Cristo Parish");
+                    break;
+
+                // WEDDING DOCUMENTS
+                case 'WEDDING_GROOM_BAPTISM':
+                    docTitle = "Groom's Annotated Baptismal Certificate Preview";
+                    docHtml = generateAnnotatedBaptismCertHTML(`${d.groomFirstName} ${d.groomMiddleInitial} ${d.groomLastName}`, d.groomDob, d.groomPob, `${d.groomFather}`, `${d.groomMother}`, "Issued for Marriage Purposes");
+                    break;
+                case 'WEDDING_BRIDE_BAPTISM':
+                    docTitle = "Bride's Annotated Baptismal Certificate Preview";
+                    docHtml = generateAnnotatedBaptismCertHTML(`${d.brideFirstName} ${d.brideMiddleInitial} ${d.brideLastName}`, d.brideDob, d.bridePob, `${d.brideFather}`, `${d.brideMother}`, "Issued for Marriage Purposes");
+                    break;
+                case 'WEDDING_GROOM_CONFIRMATION':
+                    docTitle = "Groom's Annotated Confirmation Certificate Preview";
+                    docHtml = generateAnnotatedConfirmationCertHTML(`${d.groomFirstName} ${d.groomMiddleInitial} ${d.groomLastName}`, "2012-10-25", "Carlos Gomez", "Issued for Marriage Purposes");
+                    break;
+                case 'WEDDING_BRIDE_CONFIRMATION':
+                    docTitle = "Bride's Annotated Confirmation Certificate Preview";
+                    docHtml = generateAnnotatedConfirmationCertHTML(`${d.brideFirstName} ${d.brideMiddleInitial} ${d.brideLastName}`, "2014-05-18", "Maria Teresa Santos", "Issued for Marriage Purposes");
+                    break;
+                case 'WEDDING_GROOM_PSA':
+                    docTitle = "Groom's PSA Birth Certificate Preview";
+                    docHtml = generatePSABirthCertHTML(`${d.groomFirstName} ${d.groomMiddleInitial} ${d.groomLastName}`, d.groomDob, d.groomPob, d.groomFather, d.groomMother);
+                    break;
+                case 'WEDDING_BRIDE_PSA':
+                    docTitle = "Bride's PSA Birth Certificate Preview";
+                    docHtml = generatePSABirthCertHTML(`${d.brideFirstName} ${d.brideMiddleInitial} ${d.brideLastName}`, d.brideDob, d.bridePob, d.brideFather, d.brideMother);
+                    break;
+                case 'WEDDING_GROOM_CENOMAR':
+                    docTitle = "Groom's CENOMAR Preview";
+                    docHtml = generateCenomarHTML(`${d.groomFirstName} ${d.groomMiddleInitial} ${d.groomLastName}`, d.groomDob, d.groomPob, "CEN-GROOM-2026-001");
+                    break;
+                case 'WEDDING_BRIDE_CENOMAR':
+                    docTitle = "Bride's CENOMAR Preview";
+                    docHtml = generateCenomarHTML(`${d.brideFirstName} ${d.brideMiddleInitial} ${d.brideLastName}`, d.brideDob, d.bridePob, "CEN-BRIDE-2026-002");
+                    break;
+                case 'WEDDING_MARRIAGE_LICENSE':
+                    docTitle = "Marriage License Preview";
+                    docHtml = generateMarriageLicenseHTML(d);
+                    break;
+                case 'WEDDING_MARRIAGE_CONTRACT':
+                    docTitle = "Civil Marriage Contract Preview";
+                    docHtml = generateMarriageContractHTML(`${d.groomFirstName} ${d.groomLastName}`, `${d.brideFirstName} ${d.brideLastName}`, d.marriageContractRegNo, "2024-06-15", "City Hall, San Juan City");
+                    break;
+                case 'WEDDING_GUEST_PRIEST_PERMIT':
+                    docTitle = "Visiting Priest Permission Letter Preview";
+                    docHtml = generatePriestPermitLetterHTML(activeApplicant);
+                    break;
+            }
+
+            document.getElementById('previewTitle').innerText = docTitle;
+            area.innerHTML = docHtml;
+            document.getElementById('documentPreviewModal').classList.remove('hidden');
+        }
+
+        function closePreviewModal() {
+            document.getElementById('documentPreviewModal').classList.add('hidden');
+        }
+
+        function triggerPrint() {
+            window.print();
+        }
+
+        // ==========================================
+        // DUMMY INDIVIDUAL DOCUMENT GENERATORS
+        // ==========================================
+
+        // 1. PSA BIRTH CERTIFICATE GENERATOR
+        function generatePSABirthCertHTML(subjectName, dob, pob, father, mother) {
+            return `
+            <div class="psa-frame p-6 sm:p-8 watermark-container relative font-sans text-slate-900 text-xs shadow-xl border">
+                <div class="watermark-overlay">
+                    <div class="watermark-text">SAMPLE - NOT OFFICIAL<br>(FOR THESIS DEMO ONLY)</div>
+                </div>
+
+                <div class="flex justify-between items-center border-b-2 border-blue-900 pb-3 mb-4">
+                    <div class="text-left">
+                        <p class="text-[10px] uppercase font-bold text-blue-900">Republic of the Philippines</p>
+                        <p class="text-sm font-extrabold uppercase text-blue-950">Philippine Statistics Authority</p>
+                        <p class="text-[10px] text-gray-600">OFFICE OF THE CIVIL REGISTRAR GENERAL</p>
+                    </div>
+                    <div class="text-right border border-blue-900 px-2 py-1 bg-white">
+                        <p class="text-[9px] font-bold text-blue-900">CERTIFIED TRUE COPY</p>
+                        <p class="font-mono text-[10px] font-bold text-red-600">PSA-SAMPLE-2026</p>
+                    </div>
+                </div>
+
+                <h3 class="text-center font-bold text-base text-blue-900 uppercase tracking-wider mb-4 border-y border-blue-200 py-1">
+                    Certificate of Live Birth
+                </h3>
+
+                <div class="space-y-3 bg-white p-4 border border-blue-200 rounded">
+                    <div class="grid grid-cols-3 gap-2 border-b pb-2">
+                        <span class="text-gray-500 font-bold uppercase text-[10px]">1. Full Name:</span>
+                        <span class="col-span-2 font-bold text-sm text-blue-950 uppercase">${subjectName}</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 border-b pb-2">
+                        <span class="text-gray-500 font-bold uppercase text-[10px]">2. Date of Birth:</span>
+                        <span class="col-span-2 font-semibold">${dob || '1998-05-12'}</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 border-b pb-2">
+                        <span class="text-gray-500 font-bold uppercase text-[10px]">3. Place of Birth:</span>
+                        <span class="col-span-2 font-semibold">${pob || 'San Juan City, Metro Manila'}</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 border-b pb-2">
+                        <span class="text-gray-500 font-bold uppercase text-[10px]">4. Father's Name:</span>
+                        <span class="col-span-2 font-semibold">${father || 'N/A'}</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <span class="text-gray-500 font-bold uppercase text-[10px]">5. Mother's Maiden Name:</span>
+                        <span class="col-span-2 font-semibold">${mother || 'N/A'}</span>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // 2. STANDARD BAPTISMAL CERTIFICATE GENERATOR
+        function generateStandardBaptismCertHTML(subjectName, dob, pob, father, mother, baptismDate) {
+            return `
+            <div class="certificate-frame p-8 sm:p-10 watermark-container relative font-serif text-gray-900 shadow-xl">
+                <div class="watermark-overlay">
+                    <div class="watermark-text">SAMPLE - NOT OFFICIAL<br>(FOR THESIS DEMO ONLY)</div>
+                </div>
+
+                <div class="text-center border-b-2 border-amber-700 pb-4 mb-6">
+                    <p class="text-xs uppercase tracking-widest text-amber-800 font-bold">Archdiocese of Manila</p>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800 uppercase tracking-wide my-1">Santuario Del Sto. Cristo Parish</h2>
+                    <p class="text-xs text-gray-600">183 F. Blumentritt Street, San Juan City, Metro Manila • Tel: (02) 8724-5466</p>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-amber-800 uppercase tracking-widest mt-4">Certificate of Baptism</h1>
+                </div>
+
+                <div class="my-6 leading-relaxed text-sm space-y-4 text-center">
+                    <p class="italic">This is to certify that</p>
+                    <p class="text-2xl font-bold text-slate-900 underline decoration-amber-600 decoration-2 underline-offset-4">
+                        ${subjectName}
+                    </p>
+                    <p>
+                        child of <span class="font-bold">${father}</span> and <span class="font-bold">${mother}</span>,<br>
+                        born in <span class="font-semibold">${pob}</span> on <span class="font-semibold">${dob}</span>,
+                    </p>
+                    <p>
+                        was solemnly Baptized according to the Rites of the Roman Catholic Church on
+                    </p>
+                    <p class="text-lg font-bold text-amber-900">
+                        ${baptismDate || '2000-06-15'}
+                    </p>
+                </div>
+
+                <div class="mt-12 pt-6 flex justify-between items-end text-xs">
+                    <div class="text-center w-40">
+                        <div class="border-b border-gray-800 mb-1"></div>
+                        <p class="font-bold">Parish Secretary</p>
+                    </div>
+                    <div class="text-center w-48">
+                        <div class="border-b border-gray-800 mb-1 font-bold">Rev. Fr. Joseph Cruz, OP</div>
+                        <p class="font-bold">Parish Priest</p>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // 3. OFFICIAL CHILD BAPTISMAL CERTIFICATE GENERATOR
+        function generateChildOfficialBaptismCertHTML(app) {
+            const d = app.details;
+            const childName = `${d.childFirstName} ${d.childMiddleInitial} ${d.childLastName}`;
+            const father = `${d.fatherFirstName} ${d.fatherMiddleInitial} ${d.fatherLastName}`;
+            const mother = `${d.motherFirstName} ${d.motherMiddleInitial} ${d.motherLastName}`;
+
+            return `
+            <div class="certificate-frame p-8 sm:p-10 watermark-container relative font-serif text-gray-900 shadow-xl">
+                <div class="watermark-overlay">
+                    <div class="watermark-text">SAMPLE - NOT OFFICIAL<br>(FOR THESIS DEMO ONLY)</div>
+                </div>
+
+                <div class="text-center border-b-2 border-amber-700 pb-4 mb-6">
+                    <p class="text-xs uppercase tracking-widest text-amber-800 font-bold">Archdiocese of Manila</p>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800 uppercase tracking-wide my-1">Santuario Del Sto. Cristo Parish</h2>
+                    <p class="text-xs text-gray-600">183 F. Blumentritt Street, San Juan City, Metro Manila • Tel: (02) 8724-5466</p>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-amber-800 uppercase tracking-widest mt-4">Official Certificate of Baptism</h1>
+                </div>
+
+                <div class="my-6 leading-relaxed text-sm space-y-4 text-center">
+                    <p class="italic">This is to certify that</p>
+                    <p class="text-2xl font-bold text-slate-900 underline decoration-amber-600 decoration-2 underline-offset-4">
+                        ${childName}
+                    </p>
+                    <p>
+                        child of <span class="font-bold">${father}</span> (POB: ${d.fatherPob})<br>
+                        and <span class="font-bold">${mother}</span> (POB: ${d.motherPob}),<br>
+                        born in <span class="font-semibold">${d.childPob}</span> on <span class="font-semibold">${d.childDob}</span>,
+                    </p>
+                    <p>
+                        was solemnly Baptized according to the Rites of the Roman Catholic Church on
+                    </p>
+                    <p class="text-lg font-bold text-amber-900">
+                        ${app.date}
+                    </p>
+                    <p>
+                        by the Rev. Fr. <span class="font-bold underline">${d.priest || 'Rev. Fr. Joseph Cruz, OP'}</span>.
+                    </p>
+                </div>
+
+                <div class="my-4 bg-amber-50/60 p-3 border border-amber-200 rounded text-xs text-left">
+                    <p class="font-bold text-amber-900 mb-0.5">PRINCIPAL GODPARENTS / SPONSORS:</p>
+                    <p class="italic text-gray-800">${d.godparents}</p>
+                </div>
+
+                <div class="mt-10 pt-6 flex justify-between items-end text-xs">
+                    <div class="text-center w-40">
+                        <div class="border-b border-gray-800 mb-1"></div>
+                        <p class="font-bold">Parish Secretary</p>
+                    </div>
+                    <div class="text-center w-48">
+                        <div class="border-b border-gray-800 mb-1 font-bold">${d.priest || 'Rev. Fr. Joseph Cruz, OP'}</div>
+                        <p class="font-bold">Parish Priest / Officiant</p>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // 4. ANNOTATED BAPTISMAL CERTIFICATE GENERATOR (WEDDING)
+        function generateAnnotatedBaptismCertHTML(subjectName, dob, pob, father, mother, annotationText) {
+            return `
+            <div class="certificate-frame p-8 sm:p-10 watermark-container relative font-serif text-gray-900 shadow-xl">
+                <div class="watermark-overlay">
+                    <div class="watermark-text">SAMPLE - NOT OFFICIAL<br>(FOR THESIS DEMO ONLY)</div>
+                </div>
+
+                <div class="text-center border-b-2 border-amber-700 pb-4 mb-4">
+                    <p class="text-xs uppercase tracking-widest text-amber-800 font-bold">Archdiocese of Manila</p>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800 uppercase tracking-wide my-1">Santuario Del Sto. Cristo Parish</h2>
+                    <p class="text-xs text-gray-600">San Juan City, Metro Manila</p>
+                    <h1 class="text-2xl font-bold text-amber-800 uppercase tracking-widest mt-3">Certificate of Baptism</h1>
+                </div>
+
+                <div class="my-4 leading-relaxed text-xs sm:text-sm space-y-3 text-center">
+                    <p class="italic">This is to certify that</p>
+                    <p class="text-xl font-bold text-slate-900 underline decoration-amber-600 decoration-2 underline-offset-4">${subjectName}</p>
+                    <p>child of <span class="font-bold">${father}</span> and <span class="font-bold">${mother}</span>,</p>
+                    <p>born in <span class="font-semibold">${pob}</span> on <span class="font-semibold">${dob}</span></p>
+                    <p>was solemnly Baptized on <span class="font-bold underline">2000-06-15</span></p>
+                </div>
+
+                <!-- ANNOTATION STAMP BOX -->
+                <div class="my-4 p-3 border-2 border-red-600 bg-red-50 text-red-900 rounded text-xs font-sans text-center">
+                    <p class="font-bold uppercase tracking-wide text-[11px] text-red-700"><i class="fa-solid fa-stamp mr-1"></i> Canonical Annotation Stamp:</p>
+                    <p class="font-bold text-sm mt-0.5">"${annotationText.toUpperCase()}"</p>
+                    <p class="text-[10px] text-gray-600 italic">Valid for 6 months from date of issuance for Nuptial Registration.</p>
+                </div>
+
+                <div class="mt-8 pt-4 flex justify-between items-end text-xs">
+                    <div class="text-center w-40">
+                        <div class="border-b border-gray-800 mb-1"></div>
+                        <p class="font-bold">Parish Secretary</p>
+                    </div>
+                    <div class="text-center w-48">
+                        <div class="border-b border-gray-800 mb-1 font-bold">Rev. Fr. Joseph Cruz, OP</div>
+                        <p class="font-bold">Parish Priest</p>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // 5. ANNOTATED CONFIRMATION CERTIFICATE GENERATOR (WEDDING)
+        function generateAnnotatedConfirmationCertHTML(subjectName, confDate, sponsor, annotationText) {
+            return `
+            <div class="certificate-frame p-8 sm:p-10 watermark-container relative font-serif text-slate-900 shadow-xl">
+                <div class="watermark-overlay">
+                    <div class="watermark-text">SAMPLE - NOT OFFICIAL<br>(FOR THESIS DEMO ONLY)</div>
+                </div>
+
+                <div class="text-center border-b-2 border-purple-800 pb-4 mb-4">
+                    <p class="text-xs uppercase tracking-widest text-purple-900 font-bold">Archdiocese of Manila</p>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800 uppercase tracking-wide my-1">Santuario Del Sto. Cristo Parish</h2>
+                    <p class="text-xs text-gray-600">San Juan City, Metro Manila</p>
+                    <h1 class="text-2xl font-bold text-purple-900 uppercase tracking-widest mt-3">Certificate of Confirmation</h1>
+                </div>
+
+                <div class="my-4 leading-relaxed text-xs sm:text-sm space-y-3 text-center">
+                    <p class="italic">This is to certify that</p>
+                    <p class="text-xl font-bold text-purple-950 underline decoration-purple-600 underline-offset-4">${subjectName}</p>
+                    <p>was sealed with the Gift of the Holy Spirit in the</p>
+                    <p class="text-lg font-bold text-purple-900 uppercase tracking-wider">Sacrament of Confirmation</p>
+                    <p>administered on <span class="font-bold underline">${confDate}</span></p>
+                    <p>Sponsor: <span class="font-semibold">${sponsor}</span></p>
+                </div>
+
+                <!-- ANNOTATION STAMP BOX -->
+                <div class="my-4 p-3 border-2 border-purple-700 bg-purple-100/70 text-purple-950 rounded text-xs font-sans text-center">
+                    <p class="font-bold uppercase tracking-wide text-[11px] text-purple-900"><i class="fa-solid fa-stamp mr-1"></i> Canonical Annotation Stamp:</p>
+                    <p class="font-bold text-sm mt-0.5">"${annotationText.toUpperCase()}"</p>
+                </div>
+
+                <div class="mt-8 pt-4 flex justify-between items-end text-xs">
+                    <div class="text-center w-40">
+                        <div class="border-b border-gray-800 mb-1"></div>
+                        <p class="font-bold">Parish Secretary</p>
+                    </div>
+                    <div class="text-center w-48">
+                        <div class="border-b border-gray-800 mb-1 font-bold">Rev. Fr. Joseph Cruz, OP</div>
+                        <p class="font-bold">Parish Priest</p>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // 6. CENOMAR GENERATOR
+        function generateCenomarHTML(subjectName, dob, pob, controlNo) {
+            return `
+            <div class="certificate-frame p-8 sm:p-10 watermark-container relative font-sans text-slate-900 shadow-xl bg-amber-50/20">
+                <div class="watermark-overlay">
+                    <div class="watermark-text">SAMPLE - NOT OFFICIAL<br>(FOR THESIS DEMO ONLY)</div>
+                </div>
+
+                <div class="text-center border-b pb-3 mb-4">
+                    <p class="text-xs uppercase font-bold text-gray-600">Republic of the Philippines</p>
+                    <p class="text-xs uppercase font-bold text-gray-600">Philippine Statistics Authority</p>
+                    <h2 class="text-lg font-bold text-slate-800 uppercase tracking-widest mt-2">Advisory on Marriages (CENOMAR)</h2>
+                    <p class="text-[10px] text-red-600 font-mono">Control No. ${controlNo}</p>
+                </div>
+
+                <div class="text-xs leading-relaxed space-y-3 my-4">
+                    <p class="font-bold">TO WHOM IT MAY CONCERN:</p>
+                    <p class="text-justify">
+                        THIS IS TO CERTIFY THAT <span class="font-bold text-slate-900 underline">${subjectName}</span>, 
+                        BORN ON <span class="font-bold">${dob}</span> AT <span class="font-bold">${pob}</span>, 
+                        HAS BEEN VERIFIED IN THE NATIONAL INDEX OF MARRIAGES.
+                    </p>
+                    <p class="text-justify">
+                        AS OF <span class="font-semibold">${new Date().toISOString().split('T')[0]}</span>, THERE IS 
+                        <span class="font-bold text-emerald-700 uppercase underline">NO RECORD OF MARRIAGE</span> 
+                        APPEARING IN THE CIVIL REGISTRY ARCHIVES.
+                    </p>
+                </div>
+
+                <div class="bg-white p-3 border border-gray-300 rounded text-xs">
+                    <p><span class="font-bold">Purpose:</span> Parish Marriage Verification</p>
+                    <p><span class="font-bold">Target Parish:</span> Santuario Del Sto. Cristo Parish, San Juan City</p>
+                </div>
+            </div>`;
+        }
+
+        // 7. MARRIAGE LICENSE GENERATOR
+        function generateMarriageLicenseHTML(d) {
+            const groom = `${d.groomFirstName} ${d.groomMiddleInitial} ${d.groomLastName}`;
+            const bride = `${d.brideFirstName} ${d.brideMiddleInitial} ${d.brideLastName}`;
+
+            return `
+            <div class="certificate-frame p-8 sm:p-10 watermark-container relative font-serif text-slate-900 shadow-xl">
+                <div class="watermark-overlay">
+                    <div class="watermark-text">SAMPLE - NOT OFFICIAL<br>(FOR THESIS DEMO ONLY)</div>
+                </div>
+
+                <div class="text-center border-b-2 border-slate-800 pb-3 mb-6">
+                    <p class="text-xs uppercase tracking-widest font-bold">Republic of the Philippines</p>
+                    <p class="text-xs uppercase font-bold text-slate-700">Office of the Local Civil Registrar</p>
+                    <p class="text-xs font-semibold text-slate-600">City of San Juan, Metro Manila</p>
+                    <h2 class="text-2xl font-bold uppercase text-slate-900 tracking-wider mt-3">Marriage License</h2>
+                    <p class="text-xs font-mono text-red-600 font-bold">License No. ${d.marriageLicenseNo || 'ML-2026-89712'}</p>
+                </div>
+
+                <div class="text-xs leading-relaxed space-y-4 font-sans">
+                    <p>To any person authorized to solemnize marriage in the Philippines:</p>
+                    <div class="grid grid-cols-2 gap-4 bg-amber-50/50 p-4 border border-amber-200 rounded">
+                        <div>
+                            <p class="font-bold text-amber-900 border-b border-amber-300 pb-1 mb-1">GROOM</p>
+                            <p class="font-bold text-sm">${groom}</p>
+                            <p>DOB: ${d.groomDob} • POB: ${d.groomPob}</p>
+                        </div>
+                        <div>
+                            <p class="font-bold text-amber-900 border-b border-amber-300 pb-1 mb-1">BRIDE</p>
+                            <p class="font-bold text-sm">${bride}</p>
+                            <p>DOB: ${d.brideDob} • POB: ${d.bridePob}</p>
+                        </div>
+                    </div>
+                    <p>This License authorizes solemnization of Matrimony at Santuario Del Sto. Cristo Parish.</p>
+                </div>
+
+                <div class="mt-10 flex justify-between items-end text-xs font-sans">
+                    <div>
+                        <p class="font-mono text-[10px]">Issued: ${new Date().toISOString().split('T')[0]}</p>
+                    </div>
+                    <div class="text-center w-48">
+                        <div class="border-b border-gray-800 mb-1 font-bold">ATTY. MARCOS V. REYES</div>
+                        <p class="font-bold">Local Civil Registrar</p>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // 8. MARRIAGE CONTRACT GENERATOR
+        function generateMarriageContractHTML(groom, bride, regNo, contractDate, place) {
+            return `
+            <div class="certificate-frame p-8 sm:p-10 watermark-container relative font-sans text-slate-900 shadow-xl bg-slate-50/50">
+                <div class="watermark-overlay">
+                    <div class="watermark-text">SAMPLE - NOT OFFICIAL<br>(FOR THESIS DEMO ONLY)</div>
+                </div>
+
+                <div class="text-center border-b-2 border-slate-800 pb-3 mb-6">
+                    <p class="text-xs uppercase tracking-widest font-bold text-slate-600">Republic of the Philippines</p>
+                    <p class="text-xs uppercase font-bold text-slate-700">OFFICE OF THE CIVIL REGISTRAR GENERAL</p>
+                    <h2 class="text-xl font-bold uppercase text-slate-900 tracking-wider mt-2">Certificate of Marriage</h2>
+                    <p class="text-xs font-mono text-emerald-700 font-bold">Civil Registry No. ${regNo}</p>
+                </div>
+
+                <div class="text-xs space-y-4">
+                    <div class="bg-white p-4 border border-slate-300 rounded space-y-3">
+                        <div class="grid grid-cols-2 gap-4 border-b pb-2">
+                            <div>
+                                <span class="text-gray-500 font-bold text-[10px] uppercase block">Husband</span>
+                                <span class="font-bold text-sm text-slate-900">${groom}</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500 font-bold text-[10px] uppercase block">Wife</span>
+                                <span class="font-bold text-sm text-slate-900">${bride}</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <span class="font-bold text-gray-500 text-[10px]">Marriage Date:</span>
+                                <p class="font-semibold text-slate-800">${contractDate}</p>
+                            </div>
+                            <div>
+                                <span class="font-bold text-gray-500 text-[10px]">Place of Marriage:</span>
+                                <p class="font-semibold text-slate-800">${place}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-10 pt-4 border-t border-slate-300 flex justify-between items-end text-xs">
+                    <div class="text-left">
+                        <p class="font-mono text-[10px]">Verified By: Secretariat</p>
+                    </div>
+                    <div class="text-center w-48">
+                        <div class="border-b border-slate-800 mb-1 font-bold">CIVIL REGISTRAR SEAL</div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // 9. VISITING PRIEST PERMIT LETTER GENERATOR
+        function generatePriestPermitLetterHTML(app) {
+            const d = app.details;
+            const groom = `${d.groomFirstName} ${d.groomMiddleInitial} ${d.groomLastName}`;
+            const bride = `${d.brideFirstName} ${d.brideMiddleInitial} ${d.brideLastName}`;
+            const priestName = d.visitingPriest || "Fr. Juan Reyes";
+            const priestHomeParish = d.visitingPriestParish || "Diocesan Shrine of Our Lady of Grace";
+
+            return `
+            <div class="certificate-frame p-8 sm:p-12 watermark-container relative font-serif text-slate-900 shadow-xl">
+                <div class="watermark-overlay">
+                    <div class="watermark-text">SAMPLE - NOT OFFICIAL<br>(FOR THESIS DEMO ONLY)</div>
+                </div>
+
+                <div class="text-center border-b-2 border-amber-700 pb-4 mb-6">
+                    <p class="text-xs uppercase tracking-widest text-amber-800 font-bold">Archdiocese of Manila</p>
+                    <h2 class="text-2xl font-bold text-slate-800 uppercase tracking-wide my-1">Santuario Del Sto. Cristo Parish</h2>
+                    <p class="text-xs text-gray-600">183 F. Blumentritt Street, San Juan City, Metro Manila • Tel: (02) 8724-5466</p>
+                    <p class="text-xs font-semibold text-amber-900 mt-1">OFFICE OF THE PARISH PRIEST</p>
+                </div>
+
+                <div class="text-right text-xs text-gray-600 mb-6">
+                    <p><span class="font-bold">Date:</span> ${new Date().toISOString().split('T')[0]}</p>
+                    <p><span class="font-bold">Ref No:</span> PERMIT-2026-GUEST-005</p>
+                </div>
+
+                <h3 class="text-center font-bold text-lg text-amber-900 uppercase tracking-wider mb-6 underline">
+                    OFFICIAL PERMISSION LETTER FOR GUEST PRIEST
+                </h3>
+
+                <div class="text-sm leading-relaxed space-y-4 text-justify font-serif">
+                    <p>To Whom It May Concern,</p>
+                    
+                    <p>
+                        This letter formally grants canonical permission to 
+                        <span class="font-bold text-slate-900 underline">${priestName}</span> 
+                        from <span class="font-bold italic">${priestHomeParish}</span> 
+                        to officiate and solemnize the Holy Sacrament of Matrimony between:
+                    </p>
+
+                    <div class="bg-amber-50 p-4 border-l-4 border-amber-700 text-center my-4 font-bold text-base text-slate-900">
+                        ${groom} <br><span class="text-xs font-normal text-gray-600">&</span><br> ${bride}
+                    </div>
+
+                    <p>
+                        The Nuptial Mass is scheduled to take place on 
+                        <span class="font-bold underline">${app.date}</span> 
+                        at the Main Altar of <span class="font-bold">Santuario Del Sto. Cristo Parish</span>, San Juan City.
+                    </p>
+                </div>
+
+                <div class="mt-16 pt-8 grid grid-cols-2 gap-8 text-xs font-sans">
+                    <div class="text-center">
+                        <div class="border-b border-gray-800 mb-1 pb-4">
+                            <span class="font-bold italic text-gray-600">[Signed]</span>
+                        </div>
+                        <p class="font-bold text-slate-900">Maria Clara Dela Cruz</p>
+                        <p class="text-gray-600">Parish Secretary</p>
+                    </div>
+
+                    <div class="text-center">
+                        <div class="border-b border-gray-800 mb-1 pb-4">
+                            <span class="font-bold italic text-amber-900">[Signed & Sealed]</span>
+                        </div>
+                        <p class="font-bold text-slate-900">Rev. Fr. Joseph Cruz, OP</p>
+                        <p class="text-gray-600">Parish Priest</p>
+                    </div>
+                </div>
+            </div>`;
+        }
+    </script>
+</body>
+</html>
